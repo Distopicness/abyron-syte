@@ -282,10 +282,22 @@ html:has(dialog[open]){overflow:hidden}
 /* Rune sullo sfondo di ogni pagina: sempre intere, nello spazio libero ai lati (posti e misure li sceglie lo script "Sigilli runici") */
 main{position:relative}
 .neon{position:absolute;z-index:-1;inset:0;overflow:hidden;pointer-events:none}
-.neon canvas{position:absolute;translate:-50% -50%;animation:neon .5s ease-out}
+/* .sigil: la figura in rilievo, .lum la luce che pulsa, i le particelle. Si muove solo ciò che è vicino allo schermo (.on) */
+.sigil{position:absolute;translate:-50% -50%;transform-style:preserve-3d;animation:neon .5s ease-out}
+.sigil canvas{position:absolute;inset:0;width:100%;height:100%}
+.sigil .lum{opacity:.55;transform:translateZ(9px)}
+.sigil i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:1px;background:var(--mote);box-shadow:0 0 8px 2px var(--glow);opacity:0}
+.sigil.on{animation:neon .5s ease-out,float var(--t1) ease-in-out var(--d) infinite,sway var(--t2) ease-in-out var(--d) infinite alternate}
+.sigil.on .lum{animation:pulse var(--t3) ease-in-out var(--d) infinite}
+.sigil.on i{animation:mote var(--t) linear var(--w) infinite}
 @keyframes neon{from{opacity:0}}
+@keyframes float{0%,100%{transform:perspective(700px) translate(0,var(--my)) rotateX(var(--rx)) rotateY(calc(var(--ry)*-1))}28%{transform:perspective(700px) translate(var(--mx),calc(var(--my)*-.4)) rotateX(calc(var(--rx)*-.5)) rotateY(calc(var(--ry)*.3))}55%{transform:perspective(700px) translate(calc(var(--mx)*-.4),calc(var(--my)*-1)) rotateX(calc(var(--rx)*-1)) rotateY(var(--ry))}80%{transform:perspective(700px) translate(calc(var(--mx)*-1),calc(var(--my)*.2)) rotateX(calc(var(--rx)*.4)) rotateY(calc(var(--ry)*.2))}}
+@keyframes sway{from{rotate:calc(var(--rz)*-1)}to{rotate:var(--rz)}}
+@keyframes pulse{0%,100%{opacity:.4}35%{opacity:.95}55%{opacity:.6}72%{opacity:.85}}
+@keyframes mote{0%{opacity:0;transform:rotate(45deg) scale(.4)}18%{opacity:var(--o)}65%{opacity:calc(var(--o)*.7)}100%{opacity:0;transform:translate3d(var(--dx),var(--dy),var(--dz)) rotate(135deg) scale(.7)}}
+.lite .sigil i{display:none}
 @media(max-width:860px){.neon{opacity:.75}}
-@media(prefers-reduced-motion:reduce){.neon canvas{animation:none}}
+@media(prefers-reduced-motion:reduce){.sigil,.sigil.on,.sigil .lum,.sigil i{animation:none!important}}
 
 /* Faction: un riquadro solo, appoggiato sopra lo spazio dell'immagine */
 .fac{display:grid}
