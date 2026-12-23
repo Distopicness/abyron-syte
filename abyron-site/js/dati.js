@@ -30,7 +30,7 @@
   };
   const carica = async nome => {
     let timer; const tardi = new Promise((_, no) => timer = setTimeout(() => no(new Error("non è arrivato in tempo")), ATTESA));
-    const leggi = async () => { const r = await fetch(`dati/${nome}.json`, { cache: "no-cache" }); if (!r.ok) throw new Error(`risposta ${r.status}`); return controlla(nome, await r.json()); };
+    const leggi = async () => { const r = await fetch(`/dati/${nome}.json`, { cache: "no-cache" }); if (!r.ok) throw new Error(`risposta ${r.status}`); return controlla(nome, await r.json()); };
     try { CONFIG[nome] = await Promise.race([leggi(), tardi]); }
     catch (e) { console.error(`dati/${nome}.json non caricato: ${e.message}`); CONFIG[nome] = FILE[nome] === sanzioni ? null : []; CONFIG.mancanti.add(nome); }
     clearTimeout(timer);

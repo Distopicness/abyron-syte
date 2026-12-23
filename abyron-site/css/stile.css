@@ -13,7 +13,7 @@
   --radius-s:8px;  /* angoli di pulsanti, campi ed etichette */
   --font:"Sora Variable",Sora,system-ui,sans-serif;
   --nav-h:72px; --sel-edge:#3C0F6E;
-  --logo-chiaro:url(../img/logo-chiaro.webp);--logo-scuro:url(../img/logo-scuro.webp);--logo:var(--logo-chiaro);
+  --logo-chiaro:url(/img/logo-chiaro.webp);--logo-scuro:url(/img/logo-scuro.webp);--logo:var(--logo-chiaro);
 }
 [data-theme=dark]{
   color-scheme:dark;
@@ -91,9 +91,9 @@ h3{font-size:1.4rem;font-weight:700;line-height:1.2}
 [data-theme=dark] .links a:not([aria-current]):hover{background:#5A2E96;color:#F1E6FF}
 [data-theme=dark] .links a:not([aria-current]):hover svg{color:#D9B8FF}
 /* Store in celeste ghiaccio; la pagina aperta è un tasto viola in rilievo */
-.links a[href="#store"]{margin-left:6px;background:var(--btn);color:var(--btn-text);box-shadow:0 3px 0 var(--btn-line)}
-.links a[href="#store"] svg{color:inherit}
-.links a:is([aria-current],[href="#store"]:hover){background:var(--accent);color:var(--accent-text);box-shadow:0 3px 0 var(--sel-edge)}
+.links a[href="/store"]{margin-left:6px;background:var(--btn);color:var(--btn-text);box-shadow:0 3px 0 var(--btn-line)}
+.links a[href="/store"] svg{color:inherit}
+.links a:is([aria-current],[href="/store"]:hover){background:var(--accent);color:var(--accent-text);box-shadow:0 3px 0 var(--sel-edge)}
 .links a[aria-current] svg{color:inherit}
 .tool{border-radius:var(--radius-s);min-width:44px;height:44px;border:0;background:none;padding:0 12px;font-size:1rem}
 .tool:hover{background:var(--tile);color:var(--accent)}
@@ -320,7 +320,7 @@ main{position:relative}
 #faction .go{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .status{font-weight:650;display:inline-block;border:1px solid var(--edge);border-radius:var(--radius-s);padding:5px 10px;font-size:1rem;line-height:1.2;color:var(--text)}
 .band .status{margin-bottom:20px}
-@font-face{font-family:Anton;src:url(../font/anton.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Anton;src:url(/font/anton.woff2) format("woff2");font-display:swap}
 /* Staff nella home: skin 3D a sinistra, nomi a destra. --u è il lato di un pixel della skin */
 .crew{padding:32px 0 96px;--accent:#1279BC; --accent-text:#fff; --sel-edge:#0B5688} /* qui niente viola: azzurro anche per la selezione */
 [data-theme=dark] .crew{--accent:#6CC3FF;--accent-text:#100F0F;--sel-edge:#2B83BF}
@@ -657,8 +657,8 @@ footer a,footer button{touch-action:manipulation}
 .btn.sky:is(:hover,:active,:focus-visible,.done),.play{--rim:#3A84BF}
 .btn.dc,.discord .btn{--rim:#3A45B5}.discord .btn{--under:0 0 22px rgb(88 101 242/.4)}
 .key,.bag{--rim:var(--key-edge)}
-.links a[href="#store"]{--rim:var(--btn-line)}.links a:is([aria-current],[href="#store"]:hover){--rim:var(--sel-edge)}
-.links a:not([aria-current],[href="#store"],.lean),.tool:not(.lean){box-shadow:none} /* piatti finché non ci si passa sopra */
+.links a[href="/store"]{--rim:var(--btn-line)}.links a:is([aria-current],[href="/store"]:hover){--rim:var(--sel-edge)}
+.links a:not([aria-current],[href="/store"],.lean),.tool:not(.lean){box-shadow:none} /* piatti finché non ci si passa sopra */
 .links a{--deep:3px}.tool:hover{--rim:var(--edge)}
 :is(.tabs button[aria-selected=true],:is(.seg,.duo) button[aria-pressed=true],.chips label:has(:checked)){--rim:var(--sel-edge);border-color:var(--accent)}
 :is(.tabs button[aria-selected=true],:is(.seg,.duo) button[aria-pressed=true],.form .chips label:has(:checked)){--deep:2px;translate:0 2px}
@@ -690,14 +690,14 @@ footer a,footer button{touch-action:manipulation}
 .nav :is(.play,.key,.tool,.links a){border-radius:999px;color:inherit;box-shadow:none}
 .nav .links svg{color:var(--ico)}
 /* sotto il mouse: una goccia di vetro, senza lo spessore 3D degli altri tasti */
-.nav :is(.tool,.links a:not([aria-current],[href="#store"])):is(:hover,.lean){background:var(--pill);color:inherit;box-shadow:inset 0 1px 1px var(--hair2)}
+.nav :is(.tool,.links a:not([aria-current],[href="/store"])):is(:hover,.lean){background:var(--pill);color:inherit;box-shadow:inset 0 1px 1px var(--hair2)}
 .nav .links a:not([aria-current]):hover svg{color:var(--ico)}
-.nav :is(.play,.links a[href="#store"],.links a[aria-current],.key){--gloss:inset 0 1px 1px rgb(255 255 255/.75),inset 0 -7px 10px -8px rgb(255 255 255/.7);box-shadow:var(--gloss),0 3px 10px rgb(16 15 60/.2)}
+.nav :is(.play,.links a[href="/store"],.links a[aria-current],.key){--gloss:inset 0 1px 1px rgb(255 255 255/.75),inset 0 -7px 10px -8px rgb(255 255 255/.7);box-shadow:var(--gloss),0 3px 10px rgb(16 15 60/.2)}
 .nav .tools .play{background:rgb(95 174 235/.88);color:#100F0F;padding:0 18px 0 14px}
 .nav .tools .play:is(:hover,:focus-visible,.done){background:rgb(112 190 250/.95)}
-.nav .links a[href="#store"]:not([aria-current]){background:rgb(169 219 255/.8);color:#100F0F}
-.nav .links a[href="#store"]:not([aria-current]) svg{color:inherit}
-.nav .links a[href="#store"]:not([aria-current]):hover{background:rgb(196 231 255/.95)}
+.nav .links a[href="/store"]:not([aria-current]){background:rgb(169 219 255/.8);color:#100F0F}
+.nav .links a[href="/store"]:not([aria-current]) svg{color:inherit}
+.nav .links a[href="/store"]:not([aria-current]):hover{background:rgb(196 231 255/.95)}
 .nav .links a[aria-current]{background:rgb(100 31 156/.88);color:#fff}
 .nav .links a[aria-current] svg{color:inherit}
 .nav .key{width:46px;height:46px;margin:0 0 0 4px;background:var(--pill);color:inherit;--gloss:inset 0 1px 1px var(--hair),inset 0 -7px 10px -8px var(--hair2)}
@@ -857,4 +857,4 @@ body:has(>#world[open])>:not(#world,.toast){visibility:hidden} /* mentre si gioc
 @media(max-width:480px){.hud #hud-x{position:absolute;right:4px;top:2px}.hud #hud-t{flex:1;margin:8px 0 6px 6px;text-align:left}.goal .name{padding-right:10px}.goal .way .btn{padding:8px 12px}.abyss .hud{padding:6px 44px 9px 8px}.hud .worlds{display:grid;grid-template-columns:repeat(3,auto);gap:5px}.hud .chip{justify-content:center;padding:6px 7px;gap:4px;font-size:.82rem;box-shadow:inset 0 -3px 0 var(--c)}.hud .chip i{display:none}} /* sei mete in due file, a destra resta il posto per i cerchi */
 
 /* Font Sora: Sora, Copyright 2019 The Sora Project Authors (https://github.com/sora-xor/sora-font), licenza SIL Open Font License 1.1 (https://openfontlicense.org) */
-@font-face{font-family:"Sora Variable";font-style:normal;font-display:swap;font-weight:100 800;size-adjust:94%;src:url(../font/sora.woff2) format("woff2")}
+@font-face{font-family:"Sora Variable";font-style:normal;font-display:swap;font-weight:100 800;size-adjust:94%;src:url(/font/sora.woff2) format("woff2")}

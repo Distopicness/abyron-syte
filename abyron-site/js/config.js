@@ -13,7 +13,7 @@ const CONFIG = {
   bedrock: { ip: "play.abyron.net", porta: "", versione: "" },
 
   // Dati del grafico giocatori, scritti da strumenti/raccogli-giocatori.mjs accanto a questa pagina
-  storico: "storico.json",
+  storico: "/storico.json",
 
   // Link di invito, es. "https://discord.gg/xxxxxxx"
   discord: "https://discord.gg/gFXBTgkQc",
@@ -37,7 +37,7 @@ const CONFIG = {
   ],
 
   // Voci extra della tendina laterale. Per una nuova pagina aggiungi qui una riga
-  // e, più sotto nel file, una <section data-page="nome-pagina" hidden>.
+  // in index.html una <section data-page="nome-pagina" hidden> e il nome nell'elenco di vercel.json.
   tendina: [
     { nome: "Come entrare", pagina: "entra" },
     { nome: "Statistiche", pagina: "statistiche" },

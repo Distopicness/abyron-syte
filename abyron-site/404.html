@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pagina non trovata | Abyron</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" href="/img/icona.png">
+<script>
+// Stesso tema del resto del sito. La pagina non usa altri script: funziona anche se il sito ha un problema
+try { if (localStorage.getItem("tema") === "dark") { document.documentElement.dataset.theme = "dark"; document.querySelector("meta[name=theme-color]").content = "#100F0F"; } } catch {}
+</script>
+<link rel="stylesheet" href="/css/stile.css">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Abyron, vai alla home"></a>
+    <nav class="links" aria-label="Principale"><a href="/news">News</a><a href="/regole">Regole</a><a href="/candidature">Candidature</a><a href="/ban">Ban</a><a href="/store">Store</a></nav>
+  </div>
+</header>
+<main>
+  <section class="page">
+    <div class="wrap">
+      <h1>Pagina non trovata</h1>
+      <p class="lead">Errore 404: questo indirizzo non esiste o è stato spostato.</p>
+      <p class="block"><a class="btn sky" href="/">Torna alla home</a></p>
+    </div>
+  </section>
+</main>
+</body>
+</html>

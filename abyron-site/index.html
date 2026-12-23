@@ -10,10 +10,10 @@
 <meta property="og:title" content="Abyron, server Minecraft">
 <meta property="og:description" content="Entra con Java 26.3: play.abyron.net">
 <meta property="og:type" content="website">
-<link rel="icon" type="image/png" href="img/icona.png">
+<link rel="icon" type="image/png" href="/img/icona.png">
 
-<script src="js/config.js"></script>
-<script src="js/dati.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/dati.js"></script>
 <script>
 // Tema: chiaro all'inizio, poi quello scelto dal visitatore
 // Durante l'intro pulsanti e dati restano nascosti (con uscita di sicurezza)
@@ -24,21 +24,21 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
 try { if (localStorage.getItem("tema") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}
 </script>
 
-<link rel="stylesheet" href="css/stile.css">
+<link rel="stylesheet" href="/css/stile.css">
 <!-- Script del sito: js/dati.js li avvia in quest'ordine dopo aver letto la cartella dati/ -->
-<link rel="preload" as="script" href="js/sito.js" data-avvio>
-<link rel="preload" as="script" href="js/staff3d.js" data-avvio>
-<link rel="preload" as="script" href="js/effetti.js" data-avvio>
-<link rel="preload" as="script" href="js/rune-pagine.js" data-avvio>
-<link rel="preload" as="script" href="js/esplora.js" data-avvio>
-<link rel="preload" as="script" href="js/cielo.js" data-avvio>
+<link rel="preload" as="script" href="/js/sito.js" data-avvio>
+<link rel="preload" as="script" href="/js/staff3d.js" data-avvio>
+<link rel="preload" as="script" href="/js/effetti.js" data-avvio>
+<link rel="preload" as="script" href="/js/rune-pagine.js" data-avvio>
+<link rel="preload" as="script" href="/js/esplora.js" data-avvio>
+<link rel="preload" as="script" href="/js/cielo.js" data-avvio>
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
 
 <header class="nav deep">
   <div class="wrap">
-    <a class="brand" href="#home" aria-label="Abyron, vai alla home"></a>
+    <a class="brand" href="/" aria-label="Abyron, vai alla home"></a>
     <nav class="links" id="bar" aria-label="Principale"></nav>
     <div class="tools">
     <button class="play" id="play" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.500v17a1 1 0 0 0 1.500.9l14-8.500a1 1 0 0 0 0-1.800l-14-8.500A1 1 0 0 0 6 3.500z"/></svg><span><b>Gioca ora</b><small id="play-ip"></small></span></button>
@@ -102,7 +102,7 @@ try { if (localStorage.getItem("tema") === "dark") document.documentElement.data
   <p class="lead">Fonda una fazione, conquista territorio e proteggilo dalle altre. Qui contano strategia e alleanze.</p>
   <dl class="facts"><div><dt>Apertura</dt><dd id="fac-when"></dd></div><div><dt>Versione</dt><dd id="fac-ver"></dd></div><div><dt>Indirizzo</dt><dd id="fac-ip"></dd></div></dl>
   <ul class="points" id="fac-list"></ul>
-  <div class="go"><a class="btn sky" href="#entra">Come entrare</a><a class="btn line sky" href="#regole">Leggi le regole</a></div>
+  <div class="go"><a class="btn sky" href="/entra">Come entrare</a><a class="btn line sky" href="/regole">Leggi le regole</a></div>
 </dialog>
 
 <dialog class="stats" id="apply" aria-labelledby="apply-t">
@@ -159,7 +159,7 @@ try { if (localStorage.getItem("tema") === "dark") document.documentElement.data
           <button class="btn sky start" id="start" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.500" fill="currentColor"/><path d="M18.600 7.200C21 7.300 22.300 8 22 9.400c-.5 2.300-5.300 5.400-10.700 6.900S1.600 17.300 2 15.200c.2-1.100 1.500-2.300 3.400-3.500"/></svg>Esplora la mappa</button>
           <div class="actions">
             <button class="btn sky" id="copy" type="button">Copia IP</button>
-            <a class="btn line sky" href="#regole">Leggi le regole</a>
+            <a class="btn line sky" href="/regole">Leggi le regole</a>
           </div>
         </div>
       <div class="wrap">
@@ -169,20 +169,20 @@ try { if (localStorage.getItem("tema") === "dark") document.documentElement.data
             <p class="addr" id="ip"></p>
             <dl><div><dt>Versione</dt><dd id="ver"></dd></div></dl>
             <button class="btn line sky" id="copy-java" type="button">Copia indirizzo</button>
-            <a class="btn line sky" href="#entra-java">Come si entra</a>
+            <a class="btn line sky" href="/entra/java">Come si entra</a>
           </section>
           <section class="card" id="bedrock" aria-labelledby="bed-t">
             <header><h2 id="bed-t">Bedrock Edition</h2><span class="status">In arrivo</span></header>
             <p class="addr"></p>
             <dl><div><dt>Versione</dt><dd>Da annunciare</dd></div><div><dt>Porta</dt><dd>Da annunciare</dd></div></dl>
-            <a class="btn line sky" href="#entra-bedrock">Come si entra</a>
+            <a class="btn line sky" href="/entra/bedrock">Come si entra</a>
           </section>
         </div>
         <section class="card online" aria-labelledby="pl-t">
           <h2 id="pl-t">Giocatori online</h2>
           <p class="big"><span data-count>…</span><small data-max></small></p>
           <p class="live" data-state role="status">Controllo lo stato del server</p>
-          <a class="btn line" href="#statistiche">Vedi le statistiche</a>
+          <a class="btn line" href="/statistiche">Vedi le statistiche</a>
           <ul class="who" data-who aria-label="Giocatori sul server" hidden></ul>
         </section>
       </div>
@@ -190,7 +190,7 @@ try { if (localStorage.getItem("tema") === "dark") document.documentElement.data
 
     <section class="latest">
       <div class="wrap">
-        <div class="head"><h2>Ultime news</h2><a class="btn line" href="#news">Tutte le news</a></div>
+        <div class="head"><h2>Ultime news</h2><a class="btn line" href="/news">Tutte le news</a></div>
         <ul class="news" id="latest"></ul>
       </div>
     </section>
@@ -222,7 +222,7 @@ try { if (localStorage.getItem("tema") === "dark") document.documentElement.data
             <div><dt>Checkpoint</dt><dd id="jump-n"></dd><dd class="full">Se cadi riparti dall'ultimo che hai raggiunto.</dd><dd class="full" aria-hidden="true"><ol class="route" id="jump-route"></ol></dd></div>
             <div><dt>Premi</dt><dd>Esclusivi</dd><dd class="full" id="jump-win"></dd></div>
           </dl>
-          <a class="btn line sky" href="#entra">Entra e mettiti alla prova</a>
+          <a class="btn line sky" href="/entra">Entra e mettiti alla prova</a>
         </article>
       </div>
     </section>
@@ -242,7 +242,7 @@ try { if (localStorage.getItem("tema") === "dark") document.documentElement.data
           </div>
           <ul class="names" id="names"></ul>
         </div>
-        <a class="btn line" href="#staff">Conosci lo staff</a>
+        <a class="btn line" href="/staff">Conosci lo staff</a>
       </div>
     </section>
 
@@ -392,7 +392,7 @@ try { if (localStorage.getItem("tema") === "dark") document.documentElement.data
   <div class="wrap">
     <div class="foot">
       <div class="about">
-        <a class="brand" href="#home" aria-label="Abyron, vai alla home"></a>
+        <a class="brand" href="/" aria-label="Abyron, vai alla home"></a>
         <p id="foot-text"></p>
         <button class="ip" id="foot-ip" type="button"><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h11v11H9zM15 9V4H4v11h5"/></svg></button>
         <ul class="social" id="social" aria-label="Social"></ul>

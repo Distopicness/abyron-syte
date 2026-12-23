@@ -1,5 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "outputDirectory": "abyron-site"
+  "outputDirectory": "abyron-site",
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/:pagina(news|regole|candidature|ban|store|entra|faq|staff|statistiche)", "destination": "/index.html" },
+    { "source": "/entra/:versione(java|bedrock)", "destination": "/index.html" }
+  ]
 }

@@ -8,7 +8,7 @@
   const hyp = (a, b) => Math.sqrt(a * a + b * b); // molto più rapida di Math.hypot
   const hero = $("#abyss"), box = $("#mark"), cv = $("#sky"), ctx = cv.getContext("2d"), slab = $("#ice"), ink2 = slab.getContext("2d"), calm = matchMedia("(prefers-reduced-motion: reduce)");
   // Scritta: immagine già curvata e schiarita per il cielo scuro (originale dato da Roberto)
-  const word = new Image(); word.src = "img/scritta-abyron.webp";
+  const word = new Image(); word.src = "/img/scritta-abyron.webp";
   const W = 660;                                        // larghezza della scritta; il centro è a y = 50
   const HOLD = 1100;                                    // apertura: quanto resta il buco nero prima di rilasciare
   let seed = 77; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -322,7 +322,7 @@
     const inView = () => { const r = hud.getBoundingClientRect(), q = zone.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight || q.bottom > innerHeight + 60) zone.scrollIntoView({ block: "center", behavior: calm.matches ? "auto" : "smooth" }); };
     function list() { pick = ""; heat(""); card.hidden = true; chips.hidden = false; tally(); }
     function follow(to) { // porta dove dice l'indizio: una pagina, oppure un punto della home
-      const page = to[0] === "#" && $(`[data-page="${to.slice(1)}"]`); if (page || to === "#statistiche") { if (location.hash === to) openPage(); else location.hash = to; return; }
+      if (to[0] === "/") return vai(to);
       $(to).scrollIntoView({ block: "center", behavior: calm.matches ? "auto" : "smooth" });
     }
     function choose(n, still) { // la scheda: cos'è, quante rune mancano, un indizio e il tasto per andarci

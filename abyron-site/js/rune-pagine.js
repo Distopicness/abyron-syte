@@ -3,33 +3,33 @@
    Ogni pianeta del sistema solare è una parte del sito e si accende quando si trovano tutte le sue rune.
    titolo e testo: la scheda del pianeta; breve: il nome nell'elenco. rune: [numero della runa nell'elenco più sotto, indizio, dove porta il tasto, scritta del tasto (senza gli ultimi due: niente tasto)] */
 const MAP = {
-  faction: { nome: "Faction", titolo: "Come entrare", breve: "Come entrare", testo: "L'indirizzo, le versioni e i passaggi per il primo accesso.", vai: ["#entra", "Come entrare"], rune: [
+  faction: { nome: "Faction", titolo: "Come entrare", breve: "Come entrare", testo: "L'indirizzo, le versioni e i passaggi per il primo accesso.", vai: ["/entra", "Come entrare"], rune: [
     [0, "Guarda nel buio, sul bordo sinistro di questo cielo."],
     [2, "Bedrock deve ancora arrivare, ma dietro il suo riquadro c'è già qualcosa.", "#bedrock", "Vai a Bedrock"],
     [3, "La modalità Faction è in arrivo: qualcosa spunta sopra il suo riquadro.", "#fac", "Vai alla Faction"],
-    [19, "Chi segue i passaggi per entrare arriva fino al bordo destro della pagina.", "#entra", "Come entrare"]] },
-  parkour: { nome: "Parkour", titolo: "News e community", breve: "News", testo: "Le novità del server, le risposte alle domande e il posto dove ritrovarsi.", vai: ["#news", "Leggi le news"], rune: [
-    [5, "L'ultima novità copre qualcosa sul fianco.", "#news", "Leggi le news"],
-    [6, "Scendi tra le notizie più vecchie e tieni d'occhio il bordo destro.", "#news", "Leggi le news"],
+    [19, "Chi segue i passaggi per entrare arriva fino al bordo destro della pagina.", "/entra", "Come entrare"]] },
+  parkour: { nome: "Parkour", titolo: "News e community", breve: "News", testo: "Le novità del server, le risposte alle domande e il posto dove ritrovarsi.", vai: ["/news", "Leggi le news"], rune: [
+    [5, "L'ultima novità copre qualcosa sul fianco.", "/news", "Leggi le news"],
+    [6, "Scendi tra le notizie più vecchie e tieni d'occhio il bordo destro.", "/news", "Leggi le news"],
     [4, "Dove si ritrova la community, in alto a destra, c'è un segno in più.", ".discord", "Vai a Discord"],
-    [17, "Tra le domande frequenti ce n'è una che nessuno ha fatto.", "#faq", "Apri le FAQ"]] },
-  build: { nome: "Build", titolo: "Staff e candidature", breve: "Staff", testo: "Chi tiene in piedi il server e come farne parte.", vai: ["#candidature", "Candidature"], rune: [
+    [17, "Tra le domande frequenti ce n'è una che nessuno ha fatto.", "/faq", "Apri le FAQ"]] },
+  build: { nome: "Build", titolo: "Staff e candidature", breve: "Staff", testo: "Chi tiene in piedi il server e come farne parte.", vai: ["/candidature", "Candidature"], rune: [
     [13, "Lo staff si presenta nella home, ma sul bordo destro c'è un ospite.", ".crew", "Vai allo staff"],
-    [16, "Scopri di cosa si occupa ognuno: il segno è accanto all'elenco.", "#staff", "Conosci lo staff"],
-    [10, "Il secondo ruolo aperto tiene qualcosa nascosto sotto di sé.", "#candidature", "Candidature"],
-    [11, "Chi legge i requisiti fino in fondo trova un segno sul bordo sinistro.", "#candidature", "Candidature"]] },
-  ice: { nome: "Glacia", titolo: "Regole e ban", breve: "Regole e ban", testo: "Cosa si può fare, cosa no e che cosa succede a chi non rispetta le regole.", vai: ["#regole", "Leggi le regole"], rune: [
-    [9, "Il riquadro più importante delle regole nasconde un segno sopra di sé.", "#regole", "Leggi le regole"],
-    [7, "Conosci le regole su gameplay e griefing? Aprile e guarda sotto le categorie.", "#regole", "Leggi le regole"],
-    [8, "Chi ha il client pulito non teme l'ultima categoria, né il bordo sinistro.", "#regole", "Leggi le regole"],
-    [12, "Tra i ban c'è chi ha lasciato un segno sul bordo destro.", "#ban", "Guarda i ban"]] },
-  giant: { nome: "Anulos", titolo: "Store e statistiche", breve: "Store e stats", testo: "Come sostenere il server e quanti giocatori ci sono ogni giorno.", vai: ["#store", "Apri lo store"], rune: [
-    [14, "Il primo pacchetto dello store ha qualcosa di fianco.", "#store", "Apri lo store"],
-    [15, "In fondo allo store, a sinistra, c'è qualcosa che non è in vendita.", "#store", "Apri lo store"],
-    [18, "Guarda dove si contano i giocatori: c'è un numero che non torna.", "#statistiche", "Apri le statistiche"]] }
+    [16, "Scopri di cosa si occupa ognuno: il segno è accanto all'elenco.", "/staff", "Conosci lo staff"],
+    [10, "Il secondo ruolo aperto tiene qualcosa nascosto sotto di sé.", "/candidature", "Candidature"],
+    [11, "Chi legge i requisiti fino in fondo trova un segno sul bordo sinistro.", "/candidature", "Candidature"]] },
+  ice: { nome: "Glacia", titolo: "Regole e ban", breve: "Regole e ban", testo: "Cosa si può fare, cosa no e che cosa succede a chi non rispetta le regole.", vai: ["/regole", "Leggi le regole"], rune: [
+    [9, "Il riquadro più importante delle regole nasconde un segno sopra di sé.", "/regole", "Leggi le regole"],
+    [7, "Conosci le regole su gameplay e griefing? Aprile e guarda sotto le categorie.", "/regole", "Leggi le regole"],
+    [8, "Chi ha il client pulito non teme l'ultima categoria, né il bordo sinistro.", "/regole", "Leggi le regole"],
+    [12, "Tra i ban c'è chi ha lasciato un segno sul bordo destro.", "/ban", "Guarda i ban"]] },
+  giant: { nome: "Anulos", titolo: "Store e statistiche", breve: "Store e stats", testo: "Come sostenere il server e quanti giocatori ci sono ogni giorno.", vai: ["/store", "Apri lo store"], rune: [
+    [14, "Il primo pacchetto dello store ha qualcosa di fianco.", "/store", "Apri lo store"],
+    [15, "In fondo allo store, a sinistra, c'è qualcosa che non è in vendita.", "/store", "Apri lo store"],
+    [18, "Guarda dove si contano i giocatori: c'è un numero che non torna.", "/statistiche", "Apri le statistiche"]] }
 };
 // in che pagina sta ogni runa, ricavato dal tasto del suo indizio: tutto il resto è nella home
-const PLACE = { "#entra": "Come entrare", "#news": "News", "#faq": "FAQ", "#staff": "Staff", "#candidature": "Candidature", "#regole": "Regole", "#ban": "Ban", "#store": "Store", "#statistiche": "Statistiche" };
+const PLACE = { "/entra": "Come entrare", "/news": "News", "/faq": "FAQ", "/staff": "Staff", "/candidature": "Candidature", "/regole": "Regole", "/ban": "Ban", "/store": "Store", "/statistiche": "Statistiche" };
 // quanto è completa la mappa: la usano le rune, il sistema solare e l'hub
 const quest = { found: [], draw: null, count: n => MAP[n].rune.filter(q => quest.found.includes(q[0])).length, full: n => quest.count(n) === MAP[n].rune.length, where: n => { const o = {}; MAP[n].rune.forEach(([i, , to]) => { const p = o[PLACE[to] || "Home"] ??= [0, 0]; p[1]++; if (quest.found.includes(i)) p[0]++; }); return Object.entries(o).map(([k, [a, b]]) => `${k}\u00a0${a}/${b}`).join(" · "); }, get lit() { return Object.keys(MAP).filter(quest.full).length; }, get done() { return quest.lit === Object.keys(MAP).length; } };
 {
@@ -105,21 +105,47 @@ const quest = { found: [], draw: null, count: n => MAP[n].rune.filter(q => quest
   const watch = new ResizeObserver(place); new Set(placed.flatMap(p => [p.box, p.host])).forEach(n => watch.observe(n)); ["resize", "click", "keyup"].forEach(n => addEventListener(n, place)); // clic e tasti possono cambiare scheda
 }
 
-/* ---------- Pagine: ogni voce del menu mostra solo la sua sezione ---------- */
-const pages = $$("[data-page]"), baseTitle = document.title;
+/* ---------- Pagine: ogni indirizzo (/regole, /entra/java...) mostra solo la sua sezione ----------
+   Tutti gli indirizzi aprono index.html (l'elenco è in vercel.json): qui si sceglie cosa mostrare. Quelli che non esistono ricevono 404.html.
+   /statistiche è una finestra sopra la pagina in cui si era: history.state.sotto ricorda quale. A ogni cambio parte l'evento "pagina" */
+const pages = $$("[data-page]"), baseTitle = document.title; let conStat = false; // conStat: le statistiche sono (o erano appena) aperte
+const rotta = path => { // "/entra/java" -> { page, part }, oppure null se l'indirizzo non esiste
+  const [id, part, extra] = path.replace(/^\/(index\.html$)?|\/$/g, "").split("/"), stat = id === "statistiche", page = stat ? pages[0] : id === "home" ? null : pages.find(p => p.dataset.page === (id || "home"));
+  return !page || extra != null || part && (stat || !$("#g-" + CSS.escape(part), page)) ? null : { page, part, stat };
+};
+// I vecchi indirizzi con # (/#regole, /#entra-java) diventano quelli nuovi
+function daCancelletto() {
+  const [id, part] = location.hash.slice(1).split(/[\/-]/); if (!id) return;
+  const to = [part && `/${id}/${part}`, via(id)].find(p => p && rotta(p)); if (to) history.replaceState(null, "", to + location.search);
+}
 function openPage(first) {
-  const [id, part] = (location.hash.slice(1) || "home").split(/[\/-]/), page = pages.find(p => p.dataset.page === id) || pages[0];
+  daCancelletto(); if (location.pathname === "/index.html") history.replaceState(null, "", "/" + location.search + location.hash);
+  const r = rotta(location.pathname) || { page: pages[0] }, page = r.stat && rotta(history.state?.sotto || "/")?.page || r.page, same = !first && !page.hidden, back = conStat && !r.stat; conStat = !!r.stat;
   pages.forEach(p => p.hidden = p !== page);
-  $$("#bar a, .drawer a").forEach(a => a.hash === "#" + page.dataset.page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-  document.title = page === pages[0] ? baseTitle : $("h1", page).textContent + " | Abyron";
-  scrollTo(0, 0);
-  if (id === "statistiche") return openStats(); // link diretto alle statistiche
-  if (!first) $("h1", page).focus({ preventScroll: true });
-  if (part) $("#g-" + CSS.escape(part))?.scrollIntoView(); // es. #entra/bedrock
+  $$("#bar a, .drawer a").forEach(a => a.pathname === via(page.dataset.page) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  document.title = r.stat ? $("#stats-t").textContent + " | Abyron" : page === pages[0] ? baseTitle : $("h1", page).textContent + " | Abyron";
+  if (stats.open && !r.stat) stats.close();
+  if (!same || !r.stat && !back) { // aprire o chiudere le statistiche lascia la pagina sotto dov'era
+    scrollTo(0, 0);
+    if (!first && !r.stat) $("h1", page).focus({ preventScroll: true });
+    if (r.part) $("#g-" + CSS.escape(r.part)).scrollIntoView();
+  }
+  if (r.stat) openStats();
+  if (!first) dispatchEvent(new Event("pagina"));
+}
+function vai(to) { // cambia pagina senza ricaricare il sito
+  if (to === location.pathname) return rotta(to).part ? openPage() : scrollTo(0, 0);
+  history.pushState(rotta(to).stat ? { sotto: location.pathname } : null, "", to); openPage();
 }
 history.scrollRestoration = "manual";
-addEventListener("hashchange", () => openPage());
-document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (a && a.hash === location.hash) scrollTo(0, 0); });
+addEventListener("popstate", () => openPage());
+document.addEventListener("click", e => { // i link interni; con Ctrl, Maiusc o il tasto centrale il browser apre una nuova scheda come sempre
+  const a = e.target.closest('a[href^="/"]'); if (!a || a.target || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !rotta(a.pathname)) return;
+  e.preventDefault(); vai(a.pathname);
+});
+stats.addEventListener("close", () => { // chiusa a mano: si torna all'indirizzo della pagina sotto
+  if (stats.open || !rotta(location.pathname)?.stat) return;
+  if (history.state?.sotto) history.back(); else { history.replaceState(null, "", "/"); document.title = baseTitle; conStat = false; }
+});
 $(".skip").onclick = e => { e.preventDefault(); $("h1", pages.find(p => !p.hidden)).focus(); };
 openPage(true);
-

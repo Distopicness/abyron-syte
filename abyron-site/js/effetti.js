@@ -30,7 +30,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     cards.get(active).go([1, (e.pageX - box.x) / box.w * 2 - 1, (e.pageY - box.y) / box.h * 2 - 1]);
   };
   document.addEventListener("pointermove", follow, { passive: true }); document.addEventListener("pointerdown", follow, { passive: true });
-  document.addEventListener("pointercancel", rest); document.documentElement.addEventListener("pointerleave", rest); addEventListener("resize", rest); addEventListener("hashchange", rest);
+  document.addEventListener("pointercancel", rest); document.documentElement.addEventListener("pointerleave", rest); addEventListener("resize", rest); addEventListener("pagina", rest);
   document.addEventListener("pointerup", e => { if (e.pointerType === "touch") rest(); });
 }
 
@@ -61,7 +61,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   };
   addEventListener("scroll", () => { base = null; }, { passive: true, capture: true });
   for (const n of ["pointermove", "pointerdown"]) document.addEventListener(n, shine, { passive: true });
-  document.addEventListener("pointercancel", drop); document.documentElement.addEventListener("pointerleave", drop); addEventListener("hashchange", drop); document.addEventListener("pointerup", e => { if (e.pointerType === "touch") drop(); });
+  document.addEventListener("pointercancel", drop); document.documentElement.addEventListener("pointerleave", drop); addEventListener("pagina", drop); document.addEventListener("pointerup", e => { if (e.pointerType === "touch") drop(); });
 
   // Suono del clic: un tasto di tastiera vera. Il dito tocca il tasto, il tasto arriva in fondo, poi risale più piano. Creato dal browser, senza file audio. VOLUME = 0 lo spegne
   const VOLUME = .025; let audio = null, keys = null, turn = 0;
@@ -243,7 +243,7 @@ const room = {
     for (let i = 0, m = Math.round(H / any(small ? 260 : 170, small ? 380 : 270)); i < m; i++) toss(small ? 24 : 30, small ? 38 : 82, false, n++, i / m, (i + 1) / m);
   }
   let wait = 0; const soon = () => { clearTimeout(wait); wait = setTimeout(arrange, 90); }; // dopo le rune da trovare, che così non vengono coperte
-  document.fonts.ready.then(() => { new ResizeObserver(soon).observe(main); addEventListener("hashchange", soon); addEventListener("resize", soon); document.addEventListener("click", soon); });
+  document.fonts.ready.then(() => { new ResizeObserver(soon).observe(main); addEventListener("pagina", soon); addEventListener("resize", soon); document.addEventListener("click", soon); });
 }
 
 /* ---------- Sfondo: mappa astrale ---------- */

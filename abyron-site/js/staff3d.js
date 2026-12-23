@@ -8,12 +8,12 @@
   const LOOK = [["#641F9C", "#3C0F6E", "#A9DBFF", "#E8B796", "#62EDE4"], ["#4A86E8", "#2A2429", "#F5F9FF", "#C98F6B", "#3C0F6E"], ["#157788", "#100F0F", "#9A73CF", "#F0C8A8", "#3C0F6E"], ["#9A73CF", "#2A2429", "#74A7FD", "#8D5B3E", "#100F0F"]];
   // Skin scaricate il 2026-12-22 e incluse nella pagina. Chi non è in elenco viene cercato su minotar.net. Per aggiornarne una: sostituirla qui, o togliere la riga
   const SAVED = {
-    MttwVibes: "img/skin/MttwVibes.png",
-    detriixxx: "img/skin/detriixxx.png",
-    Distopicness: "img/skin/Distopicness.png",
-    JustRob26: "img/skin/JustRob26.png",
-    patatuffol0: "img/skin/patatuffol0.png",
-    MONKE1824: "img/skin/MONKE1824.png"
+    MttwVibes: "/img/skin/MttwVibes.png",
+    detriixxx: "/img/skin/detriixxx.png",
+    Distopicness: "/img/skin/Distopicness.png",
+    JustRob26: "/img/skin/JustRob26.png",
+    patatuffol0: "/img/skin/patatuffol0.png",
+    MONKE1824: "/img/skin/MONKE1824.png"
   };
   const sample = n => {
     const [coat, dark, trim, skin, eye] = LOOK[n % LOOK.length], c = document.createElement("canvas"), g = c.getContext("2d"); c.width = c.height = 64;
@@ -42,7 +42,7 @@
     return { c };
   };
   const load = (s, n) => !s.skin ? Promise.resolve(sample(n)) : new Promise(done => {
-    const url = SAVED[s.skin] || (/[./]/.test(s.skin) ? s.skin : `https://minotar.net/skin/${encodeURIComponent(s.skin)}`), img = new Image(); if (/^https:/.test(url)) img.crossOrigin = "anonymous";
+    const url = SAVED[s.skin] || (/[./]/.test(s.skin) ? file(s.skin) : `https://minotar.net/skin/${encodeURIComponent(s.skin)}`), img = new Image(); if (/^https:/.test(url)) img.crossOrigin = "anonymous";
     img.onload = () => { try { done(tidy(img, img.height < img.width)); } catch { done(sample(n)); } }; // immagine non leggibile: skin d'esempio
     img.onerror = () => done(sample(n)); img.src = url;
   });
