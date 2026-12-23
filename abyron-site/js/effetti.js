@@ -90,6 +90,38 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   }, true);
 }
 
+/* ---------- Spazio libero: dove può stare una runa senza finire dietro un riquadro, sopra una scritta o fuori dallo schermo ---------- */
+// Le misure sono in pixel dall'angolo in alto a sinistra di main
+const room = {
+  // rettangoli occupati dentro box: riquadri interi e singole righe di testo. base = angolo di main
+  taken(box, base) {
+    const out = [], add = r => { if (r.width > 1 && r.height > 1) out.push([r.left - base.left, r.top - base.top, r.right - base.left, r.bottom - base.top]); };
+    const range = document.createRange(), clear = /^(transparent|rgba\(0, 0, 0, 0\))$/;
+    (function walk(n) {
+      for (const c of n.childNodes) {
+        if (c.nodeType === 3) { if (c.data.trim()) { range.selectNodeContents(c); for (const r of range.getClientRects()) add(r); } continue; }
+        if (c.nodeType !== 1 || c.hidden || c.id === "dusk" || c.matches(".rune,.neon,.sr")) continue;
+        if (c.id === "abyss") { const r = c.getBoundingClientRect(); add(new DOMRect(base.left, r.top, base.width, r.height + 40)); continue; } // il sistema solare occupa tutta la larghezza
+        const s = getComputedStyle(c); if (s.display === "none") continue;
+        if (s.position === "sticky") { const r = n.getBoundingClientRect(); add(new DOMRect(r.left, r.top - 60, r.width, r.height + 120)); continue; } // scorre con la pagina: vale tutto il tratto che percorre
+        if (/^(IMG|CANVAS|SVG|VIDEO|INPUT|BUTTON)$/i.test(c.tagName) || !clear.test(s.backgroundColor) || s.backgroundImage !== "none" || ["Top", "Bottom", "Left"].some(k => parseFloat(s[`border${k}Width`]))) { add(c.getBoundingClientRect()); continue; }
+        walk(c);
+      }
+    })(box);
+    return out;
+  },
+  // il quadrato di centro x, y e semilato r è libero? gap = distanza minima da tenere
+  free: (list, x, y, r, gap = 0) => { const k = r + gap; return !list.some(b => x + k > b[0] && x - k < b[2] && y + k > b[1] && y - k < b[3]); },
+  // il punto libero più vicino a x, y dentro area [sinistra, alto, destra, basso]; null se non c'è entro far pixel
+  near(list, x, y, r, gap, area, far = 700) {
+    const fit = (u, v) => u - r >= area[0] && u + r <= area[2] && v - r >= area[1] && v + r <= area[3] && room.free(list, u, v, r, gap);
+    x = Math.max(area[0] + r, Math.min(area[2] - r, x)); y = Math.max(area[1] + r, Math.min(area[3] - r, y));
+    if (fit(x, y)) return [x, y];
+    for (let d = 6; d <= far; d += 6) for (let i = 0, m = Math.max(8, d / 3 | 0); i < m; i++) { const a = i / m * Math.PI * 2, u = x + Math.cos(a) * d, v = y + Math.sin(a) * d; if (fit(u, v)) return [u, v]; }
+    return null;
+  }
+};
+
 /* ---------- Sigilli runici sullo sfondo: solo decorazione, non contano per la caccia ---------- */
 {
   // ogni segno è fatto di linee spezzate in un riquadro 16 x 24
@@ -121,44 +153,82 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const rune = (g, i, x, y, h, a, w, q) => { const k = h / 24, c = Math.cos(a) * k, s = Math.sin(a) * k; for (const l of SIGNS[i % SIGNS.length]) for (let j = 0; j + 3 < l.length; j += 2) { const [u, v, m, n] = [l[j] - 8, l[j + 1] - 12, l[j + 2] - 8, l[j + 3] - 12]; carve(g, x + u * c - v * s, y + u * s + v * c, x + m * c - n * s, y + m * s + n * c, w, q); } };
   // anello a mano: spessore variabile e qualche interruzione
   const hoop = (g, r, w, q, gaps) => { const p = q() * 6, n = 150; for (let i = 0; i < n; i++) { const a = i / n * TAU; if (Math.sin(a * 3 + p) + Math.sin(a * 7 + p * 2) * .6 > gaps) continue; g.lineWidth = w * (.55 + .75 * Math.abs(Math.sin(a * 5 + p)) * q() + .3); g.beginPath(); g.arc(0, 0, r + Math.sin(a * 4 + p) * r * .004, a, a + TAU / n * 1.15); g.stroke(); } };
-  // sigillo: anelli spezzati, due giri di segni, lune, un triangolo doppio e la runa maestra
+  // sigillo: anelli, un giro di segni con qualche luna, una figura al centro e la runa maestra. Forma e numero di segni cambiano da uno all'altro; quelli piccoli hanno meno dettagli
   function seal(g, r, seed, q) {
-    hoop(g, r * .99, 3.4, q, 1.15); hoop(g, r * .945, 1.3, q, .9); hoop(g, r * .7, 2.6, q, 1.1); hoop(g, r * .42, 1.8, q, 1.2);
-    for (let i = 0, m = 16; i < m; i++) { const a = (i + .5) / m * TAU; if (i % 4 === 3) { g.beginPath(); const x = Math.sin(a) * r * .82, y = -Math.cos(a) * r * .82, z = r * .045; g.arc(x, y, z, a, a + Math.PI * 1.25); g.arc(x + Math.cos(a + 2.2) * z * .55, y + Math.sin(a + 2.2) * z * .55, z * .72, a + Math.PI * 1.25, a, true); g.fill(); } else rune(g, i * 5 + seed, Math.sin(a) * r * .82, -Math.cos(a) * r * .82, r * .155, a + (q() - .5) * .12, r * .0125, q); }
-    for (let i = 0, m = 24; i < m; i++) { const a = i / m * TAU + .06; if (q() < .22) continue; rune(g, i * 7 + seed + 2, Math.sin(a) * r * .625, -Math.cos(a) * r * .625, r * .06, a, r * .006, q); }
-    for (const t of [0, .5]) for (let i = 0; i < 3; i++) { const a = (t + i / 3) * TAU, b = (t + (i + 1) / 3) * TAU, R = r * .555; carve(g, Math.sin(a) * R, -Math.cos(a) * R, Math.sin(b) * R, -Math.cos(b) * R, 1.9, q); }
-    rune(g, seed, 0, 0, r * .5, 0, r * .026, q);
+    const s = Math.max(.5, r / 258), fine = r > 120, m = (fine ? [14, 16, 18] : [8, 10, 12])[q() * 3 | 0], moon = [3, 4, 5][q() * 3 | 0], kind = q() * 4 | 0, R = r * (fine ? .555 : .6);
+    hoop(g, r * .99, 3.2 * s, q, 1.45); hoop(g, r * .945, 1.4 * s, q, 1.3); hoop(g, r * .68, 2.4 * s, q, 1.45); if (kind !== 3) hoop(g, r * .4, 1.8 * s, q, 1.5);
+    for (let i = 0; i < m; i++) { const a = (i + .5) / m * TAU; if (i % moon === moon - 1) { g.beginPath(); const x = Math.sin(a) * r * .815, y = -Math.cos(a) * r * .815, z = r * .045; g.arc(x, y, z, a, a + Math.PI * 1.25); g.arc(x + Math.cos(a + 2.2) * z * .55, y + Math.sin(a + 2.2) * z * .55, z * .72, a + Math.PI * 1.25, a, true); g.fill(); } else rune(g, i * 5 + seed, Math.sin(a) * r * .815, -Math.cos(a) * r * .815, r * (fine ? .15 : .175), a, r * (fine ? .0125 : .016), q); }
+    if (fine) for (let i = 0; i < 24; i++) { const a = i / 24 * TAU + .06; if (q() < .22) continue; rune(g, i * 7 + seed + 2, Math.sin(a) * r * .612, -Math.cos(a) * r * .612, r * .06, a, r * .006, q); }
+    const poly = (n, t, z) => { for (let i = 0; i < n; i++) { const a = t + i / n * TAU, b = t + (i + 1) / n * TAU; carve(g, Math.sin(a) * z, -Math.cos(a) * z, Math.sin(b) * z, -Math.cos(b) * z, 1.9 * Math.max(.7, s), q); } };
+    if (kind === 0) { poly(3, 0, R); poly(3, Math.PI, R); } else if (kind === 1) { poly(4, 0, R); poly(4, Math.PI / 4, R); } else if (kind === 2) poly(3, q() < .5 ? 0 : Math.PI, R);
+    else for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, z = i % 3 ? .52 : .42; carve(g, Math.sin(a) * r * .64, -Math.cos(a) * r * .64, Math.sin(a) * r * z, -Math.cos(a) * r * z, 2 * Math.max(.7, s), q); }
+    rune(g, seed, 0, 0, r * (kind === 3 ? .56 : .46), 0, r * .028, q);
   }
   /* Ogni figura si disegna quando sta per entrare nello schermo, una volta per tema: prima i tratti, poi l'usura, poi un alone sfocato.
-     Il colore svanisce verso il centro della pagina e a chiazze, così la figura sembra affiorare dallo sfondo */
+     L'usura è leggera: la figura si deve leggere tutta */
   function draw(c) {
-    const { half, seed, big, turn, vio, left } = c.spec, dark = root.dataset.theme === "dark", k = Math.min(devicePixelRatio || 1, 1.5), z = Math.round(half * 2 * k), q = dice(seed * 31 + 7);
+    const { half, seed, big, turn, vio, mix = seed } = c.spec, dark = root.dataset.theme === "dark", k = Math.min(devicePixelRatio || 1, 1.5), z = Math.round(half * 2 * k), q = dice(mix * 31 + 7);
     chips ||= wear(256, 16, .5, .62, 11); fog ||= wear(256, 3, .3, .8, 23);
     const [ink, glow] = dark ? vio ? ["#D3A6FF", "#8A2BE2"] : ["#A9E6FF", "#1E8FE0"] : vio ? ["#8E3FE8", "#A855F7"] : ["#1C9BE0", "#38BDF8"];
     const o = el("canvas"); o.width = o.height = z; const g = o.getContext("2d"); g.translate(z / 2, z / 2); g.scale(k, k); g.rotate(turn); g.fillStyle = g.strokeStyle = ink;
     if (big) seal(g, half * .86, seed, q); else rune(g, seed, 0, 0, half * 1.25, 0, half * .062, q);
-    for (let i = 0, m = big ? 130 : 22; i < m; i++) { const a = q() * TAU, d = half * (big ? .3 + q() * .62 : .2 + q() * .6), e = .5 + q() * 1.5; g.globalAlpha = .3 + q() * .5; g.fillRect(Math.cos(a) * d, Math.sin(a) * d, e, e); } g.globalAlpha = 1; // schegge e polvere
+    for (let i = 0, m = big ? 26 : 8; i < m; i++) { const a = q() * TAU, d = half * (big ? .3 + q() * .62 : .2 + q() * .6), e = .5 + q() * 1.5; g.globalAlpha = .3 + q() * .5; g.fillRect(Math.cos(a) * d, Math.sin(a) * d, e, e); } g.globalAlpha = 1; // schegge e polvere
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "destination-out";
     const tile = (src, s, a) => { const p = g.createPattern(src, "repeat"); p.setTransform(new DOMMatrix().translate(q() * 256, q() * 256).rotate(q() * 90).scale(s)); g.globalAlpha = a; g.fillStyle = p; g.fillRect(0, 0, z, z); };
-    tile(chips, k * .42, .8); tile(chips, k * 1.3, .5); tile(fog, k * (big ? 1.6 : .8), .68);
-    g.globalAlpha = 1; const f = g.createLinearGradient(left ? z * .45 : z * .55, 0, left ? z : 0, 0); f.addColorStop(0, "rgba(0,0,0,0)"); f.addColorStop(.6, "rgba(0,0,0,.62)"); f.addColorStop(1, "rgba(0,0,0,.95)"); if (big) { g.fillStyle = f; g.fillRect(0, 0, z, z); }
+    tile(chips, k * .42, .5); tile(chips, k * 1.3, .22); tile(fog, k * (big ? 1.6 : .8), .3);
     c.width = c.height = z; const t = c.getContext("2d"); t.shadowColor = glow;
-    t.globalAlpha = dark ? .55 : .4; t.shadowBlur = 26 * k; t.drawImage(o, 0, 0); t.globalAlpha = dark ? .95 : .66; t.shadowBlur = 7 * k; t.drawImage(o, 0, 0);
+    t.globalAlpha = dark ? .3 : .16; t.shadowBlur = Math.min(26, half * .13) * k; t.drawImage(o, 0, 0); t.globalAlpha = dark ? .7 : .5; t.shadowBlur = 5 * k; t.drawImage(o, 0, 0);
     c.look = root.dataset.theme;
   }
   const layer = el("div", "neon"), main = $("main"), near = new Set(); layer.setAttribute("aria-hidden", "true"); main.prepend(layer);
   const eye = new IntersectionObserver(l => l.forEach(({ target: c, isIntersecting: on }) => { if (!on) return void near.delete(c); near.add(c); if (c.look !== root.dataset.theme) draw(c); }), { rootMargin: "500px" });
   new MutationObserver(() => near.forEach(draw)).observe(root, { attributeFilter: ["data-theme"] });
-  const put = (x, y, half, seed, vio, turn = 0, big = false) => { const c = el("canvas"); c.width = c.height = 1; c.spec = { half, seed, vio, turn, big, left: !x.includes("100%") }; c.style.cssText = `left:${x};top:${y}px;width:${half * 2}px;height:${half * 2}px`; layer.append(c); eye.observe(c); };
-  // un sigillo ogni 900 px, a lati alterni; di fronte e tra uno e l'altro qualche runa sola. Quello che supera la fine della pagina non viene disegnato
-  for (let i = 0; i < 8; i++) {
-    const y = 240 + i * 900, odd = i % 2, a = odd ? "0%" : "100%", b = odd ? "100%" : "0%", in1 = odd ? "26px" : "calc(100% - 26px)", in2 = odd ? "calc(100% - 86px)" : "86px";
-    put(in1, y, 300, i * 7 + 6, !odd, (i % 3 - 1) * .16, true); put(b, y + 330, 118, i * 5 + 3, !!odd, odd ? -.16 : .16); put(in2, y + 520, 50, i * 5 + 8, !odd, odd ? .2 : -.2); put(a, y + 610, 84, i * 5 + 1, !!odd, odd ? .14 : -.14);
+  // ---- dove stanno: sempre intere, nello spazio libero ai lati dei contenuti
+  const SALT = Math.random() * 1e6 | 0, REACH = big => big ? .9 : .72; // SALT cambia a ogni visita. REACH: quanta parte del riquadro occupa il disegno
+  let items = [], at = "", wide = 0;
+  const show = o => { const c = o.c = el("canvas"); c.width = c.height = 1; c.spec = o; c.style.cssText = `left:${o.x}px;top:${o.y}px;width:${o.half * 2}px;height:${o.half * 2}px`; layer.append(c); eye.observe(c); };
+  const drop = o => { eye.unobserve(o.c); near.delete(o.c); o.c.remove(); };
+  const box = o => { const r = o.half * REACH(o.big); return [o.x - r, o.y - r, o.x + r, o.y + r]; };
+  function arrange() {
+    const page = $("[data-page]:not([hidden])", main), name = page.dataset.page, base = main.getBoundingClientRect(), W = root.clientWidth, H = base.height; if (!W || !H) return;
+    const wall = room.taken(page, base).concat($$(".rune", page).filter(b => b.offsetWidth).map(b => { const r = b.getBoundingClientRect(); return [r.left - base.left, r.top - base.top, r.right - base.left, r.bottom - base.top]; }));
+    const area = [10, 14, W - 10, H - 14], side = (W - Math.min(1080, W - 40)) / 2, small = W < 860, tight = side < 70;
+    const edge = big => side > (big && name === "home" ? 250 : 130) ? W - 84 : W - 10; // dove c'è spazio, a destra si lascia libera la colonna dei pulsanti fissi
+    const ok = (o, rest) => { const r = o.half * REACH(o.big); return o.x - r >= area[0] && o.x + r <= edge(o.big) && o.y - r >= area[1] && o.y + r <= area[3] && room.free(wall, o.x, o.y, r, 8) && room.free(rest.map(box), o.x, o.y, r, small ? 40 : 26); };
+    if (name === at && W === wide) { // stessa pagina, contenuto cambiato (es. una domanda aperta): si sposta solo ciò che dà fastidio, nel posto libero più vicino
+      for (const o of [...items]) {
+        const rest = items.filter(n => n !== o); if (ok(o, rest)) continue;
+        const p = room.near(wall.concat(rest.map(box)), o.x, o.y, o.half * REACH(o.big), small ? 40 : 26, [area[0], area[1], edge(o.big), area[3]], 420);
+        if (p) { [o.x, o.y] = p; o.c.style.left = o.x + "px"; o.c.style.top = o.y + "px"; } else { drop(o); items = rest; }
+      }
+      return;
+    }
+    items.forEach(drop); items = []; at = name; wide = W;
+    let h = SALT; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 2147483647;
+    const q = dice(h + 1), any = (a, b) => a + q() * (b - a), add = o => { items.push(o); show(o); };
+    if (name === "home") { // home: ritmo regolare, un sigillo ogni 900 px a lati alterni e qualche runa sola in mezzo
+      const top = $("#abyss").getBoundingClientRect().bottom - base.top;
+      const lay = (left, y, half, seed, vio, turn, big) => { const end = edge(big); half = Math.min(half, (side - 22 - (left ? 0 : W - 10 - end)) / 2 / REACH(big)); if (tight) half = big ? 0 : 34; if (half < (big ? 66 : 24)) return; const r = half * REACH(big), p = room.near(wall.concat(items.map(box)), left ? side / 2 : (W - side + end) / 2, y, r, 8, [area[0], area[1], end, area[3]], 260); if (p) add({ x: p[0], y: p[1], half, seed, vio, turn, big }); };
+      for (let i = 0, y = top + 190; y < H; i++, y += 900) { const odd = !(i % 2), t = odd ? -.16 : .16; lay(odd, y, 190, i * 7 + 13, !odd, t * .5, true); lay(!odd, y + 260, 84, i * 5 + 8, odd, t); lay(odd, y + 450, 52, i * 5 + 13, !odd, -t); lay(!odd, y + 640, 70, i * 5 + 6, odd, -t); }
+      return;
+    }
+    // altre pagine: la pagina è divisa in fasce, una figura per fascia. Numero, misura, posto, segno, colore e inclinazione a caso, diversi per ogni pagina
+    const signs = SIGNS.map((_, i) => i); for (let i = signs.length; i-- > 1;) { const j = q() * (i + 1) | 0; [signs[i], signs[j]] = [signs[j], signs[i]]; }
+    let vio = q() < .5; const toss = (lo, hi, big, n, from, to) => { // parte da una misura a caso e, se non trova posto, prova più piccolo
+      for (let half = any(lo, hi); half >= lo * .8; half *= .9) for (let t = 0; t < 70; t++) {
+        const r = half * REACH(big), x = small ? any(area[0] + r, area[2] - r) : q() < .5 ? any(area[0] + r, W * .3) : any(W * .7, edge(big) - r), y = any(Math.max(area[1] + r, H * from), Math.min(area[3] - r, H * to));
+        const o = { x: Math.round(x), y: Math.round(y), half: Math.round(half), seed: signs[n % signs.length], mix: q() * 1e5 | 0, vio, turn: any(-.42, .42), big }; if (ok(o, items)) { if (q() < .7) vio = !vio; return add(o); }
+      }
+    };
+    let n = 0; if (!small) for (let i = 0, m = Math.max(1, Math.round(H / any(520, 900))); i < m; i++) toss(74, 185, true, n++, i / m, (i + 1) / m);
+    for (let i = 0, m = Math.round(H / any(small ? 260 : 170, small ? 380 : 270)); i < m; i++) toss(small ? 24 : 30, small ? 38 : 82, false, n++, i / m, (i + 1) / m);
   }
+  let wait = 0; const soon = () => { clearTimeout(wait); wait = setTimeout(arrange, 90); }; // dopo le rune da trovare, che così non vengono coperte
+  document.fonts.ready.then(() => { new ResizeObserver(soon).observe(main); addEventListener("hashchange", soon); addEventListener("resize", soon); document.addEventListener("click", soon); });
 }
 
 /* ---------- Sfondo: mappa astrale ---------- */
-// Accompagna i sigilli: foschia di ghiaccio, polvere di stelle, costellazioni e orbite incise e consumate. È una piastrella senza giunte, disegnata una volta sola
+// Poche stelle, qualche costellazione e due orbite sottili, appena visibili: il colore di fondo lo dà la sfumatura nel css. È una piastrella senza giunte, disegnata una volta sola
 {
   const S = 1200, K = 1, TAU = Math.PI * 2, INK = "#3FA9E6"; let q = 5531; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647, any = (a, b) => a + rnd() * (b - a);
   const make = n => { const c = el("canvas"); c.width = c.height = n; return [c, c.getContext("2d")]; };
@@ -167,27 +237,25 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const [o, g] = make(S * K); g.scale(K, K); g.strokeStyle = g.fillStyle = INK; g.lineCap = "round";
   const wrap = (x, y, r, draw) => { for (const i of [-S, 0, S]) for (const j of [-S, 0, S]) if (x + i > -r && x + i < S + r && y + j > -r && y + j < S + r) { g.save(); g.translate(x + i, y + j); draw(); g.restore(); } };
   // orbite: archi interrotti, un giro di tacche e un piccolo pianeta
-  for (const [x, y, r, a0] of [[250, 300, 210, .4], [860, 820, 270, 2.6], [880, 190, 120, 4.4], [300, 900, 150, 1.5]]) {
+  for (const [x, y, r, a0] of [[250, 300, 210, .4], [860, 820, 270, 2.6]]) {
     const cuts = Array.from({ length: 5 }, (_, i) => [a0 + i / 5 * TAU, a0 + (i + any(.5, .86)) / 5 * TAU]), p = any(0, TAU);
     wrap(x, y, r + 20, () => {
       g.lineWidth = 1.2; g.globalAlpha = .5; for (const [a, b] of cuts) { g.beginPath(); g.arc(0, 0, r, a, b); g.stroke(); }
-      g.lineWidth = .8; g.globalAlpha = .34; for (const [a, b] of cuts) { g.beginPath(); g.arc(0, 0, r * .66, -b, -a); g.stroke(); }
-      for (let i = 0, m = Math.round(r / 4); i < m; i++) { const a = i / m * TAU, l = i % 6 ? 5 : 11; g.beginPath(); g.moveTo(Math.cos(a) * (r - 7), Math.sin(a) * (r - 7)); g.lineTo(Math.cos(a) * (r - 7 - l), Math.sin(a) * (r - 7 - l)); g.stroke(); }
       g.globalAlpha = .6; g.beginPath(); g.arc(Math.cos(p) * r, Math.sin(p) * r, 4.5, 0, TAU); g.fill(); g.lineWidth = 1; g.beginPath(); g.arc(Math.cos(p) * r, Math.sin(p) * r, 9, 0, TAU); g.stroke();
     });
   }
   // stelle: rombi a quattro punte, le stesse forme spigolose delle rune
   const star = (r, a) => { g.globalAlpha = a; g.beginPath(); for (let i = 0; i < 8; i++) { const k = i % 2 ? r * .26 : r, t = i / 8 * TAU; g.lineTo(Math.cos(t) * k, Math.sin(t) * k); } g.fill(); };
   // costellazioni
-  for (const [x, y, list] of [[560, 90, [[0, 0], [70, 46], [150, 30], [196, 104], [128, 160], [70, 46]]], [90, 620, [[0, 0], [62, -50], [138, -22], [214, -74], [262, -10]]], [560, 520, [[0, 0], [54, 72], [22, 150], [104, 186], [160, 118], [54, 72]]], [980, 480, [[0, 0], [66, 38], [140, -8], [190, 56]]], [520, 1010, [[0, 0], [84, -30], [130, 40], [214, 22], [250, 96]]]])
+  for (const [x, y, list] of [[560, 90, [[0, 0], [70, 46], [150, 30], [196, 104], [128, 160], [70, 46]]], [90, 620, [[0, 0], [62, -50], [138, -22], [214, -74], [262, -10]]], [980, 480, [[0, 0], [66, 38], [140, -8], [190, 56]]]])
     wrap(x, y, 320, () => {
       g.lineWidth = 1; g.globalAlpha = .42; list.slice(1).forEach(([u, v], i) => { const [s, t] = list[i], l = Math.hypot(u - s, v - t), k = 11 / l; g.beginPath(); g.moveTo(s + (u - s) * k, t + (v - t) * k); g.lineTo(u - (u - s) * k, v - (v - t) * k); g.stroke(); });
       list.forEach(([u, v], i) => { g.save(); g.translate(u, v); star(i % 2 ? 5.5 : 8, .8); g.restore(); });
     });
-  for (let i = 0; i < 210; i++) { const x = rnd() * S, y = rnd() * S, r = any(.5, 1.5), a = any(.25, .75), big = rnd() < .1; wrap(x, y, 12, () => { if (big) return star(r * 3.4, a); g.globalAlpha = a; g.fillRect(-r, -r, r * 2, r * 2); }); }
+  for (let i = 0; i < 80; i++) { const x = rnd() * S, y = rnd() * S, r = any(.5, 1.5), a = any(.25, .75), big = rnd() < .1; wrap(x, y, 12, () => { if (big) return star(r * 3.4, a); g.globalAlpha = a; g.fillRect(-r, -r, r * 2, r * 2); }); }
   // usura: i segni svaniscono a chiazze, come nei sigilli
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "destination-in"; g.drawImage(mist(300, 2.1, .1, 1), 0, 0, S * K, S * K);
-  const [c, t] = make(S * K); t.drawImage(mist(300, .7, 0, .17), 0, 0, S * K, S * K); t.globalAlpha = .5; t.drawImage(o, 0, 0);
+  const [c, t] = make(S * K); t.globalAlpha = .26; t.drawImage(o, 0, 0);
   c.toBlob(b => b && document.body.style.setProperty("--astral", `url(${URL.createObjectURL(b)})`));
 }
 

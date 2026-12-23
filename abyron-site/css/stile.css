@@ -178,7 +178,7 @@ main{flex:1 0 auto}
 .news time{display:block}
 
 
-/* Rune nascoste: spuntano da dietro un riquadro (che sta sopra, z-index 2) o sono tagliate da un bordo */
+/* Rune nascoste: piccole e di un colore tenue, ma sempre intere, accanto a un riquadro o a un bordo */
 main,footer{overflow-x:clip}
 :is(main,footer) .wrap{position:relative;isolation:isolate}
 .drawer,.stats{overflow-x:hidden!important}
@@ -279,13 +279,13 @@ html:has(dialog[open]){overflow:hidden}
 .chart .scroll{max-height:260px;overflow:auto;margin-top:8px}
 .chart td,.chart th{padding:8px 16px 8px 0}
 .band{padding:32px 0}
-/* Rune sullo sfondo di ogni pagina: sigilli antichi e consumati, tagliati dai bordi, che si perdono nello sfondo */
+/* Rune sullo sfondo di ogni pagina: sempre intere, nello spazio libero ai lati (posti e misure li sceglie lo script "Sigilli runici") */
 main{position:relative}
 .neon{position:absolute;z-index:-1;inset:0;overflow:hidden;pointer-events:none}
-.neon canvas{position:absolute;translate:-50% -50%}
-main:has(>[data-page=home]:not([hidden]))>.neon canvas:first-child{display:none}
-@media(max-width:1340px){.neon canvas{scale:.8}.neon{opacity:.75}}
-@media(max-width:860px){.neon canvas{scale:.56}.neon{opacity:.62}}
+.neon canvas{position:absolute;translate:-50% -50%;animation:neon .5s ease-out}
+@keyframes neon{from{opacity:0}}
+@media(max-width:860px){.neon{opacity:.75}}
+@media(prefers-reduced-motion:reduce){.neon canvas{animation:none}}
 
 /* Faction: un riquadro solo, appoggiato sopra lo spazio dell'immagine */
 .fac{display:grid}
@@ -745,7 +745,9 @@ footer a,footer button{touch-action:manipulation}
 .ver b{color:var(--text)}
 
 /* Mappa astrale (disegnata dallo script "Sfondo") e spazio tra le sezioni della home */
-body{background-image:var(--astral,none);background-size:1200px}
+:root{--dawn:#E6F4FF;--dawn2:#F6FBFF}
+[data-theme=dark]{--dawn:#171E2B;--dawn2:#12141A}
+body{background-image:var(--astral,none),linear-gradient(var(--dawn),var(--dawn2) 520px,var(--bg) 1100px,var(--dawn2));background-size:1200px,auto}
 .band,.jump{padding-block:48px}.crew{padding-top:48px}
 /* Tasto che apre la mappa */
 .abyss .start{grid-area:sun;z-index:2;align-self:end;justify-self:center;min-width:150px;margin-bottom:36px;transition:opacity .6s,background-color .15s,border-color .15s,color .15s,scale .22s,translate .22s,box-shadow .22s}

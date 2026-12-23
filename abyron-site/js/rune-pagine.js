@@ -33,30 +33,30 @@ const PLACE = { "#entra": "Come entrare", "#news": "News", "#faq": "FAQ", "#staf
 // quanto è completa la mappa: la usano le rune, il sistema solare e l'hub
 const quest = { found: [], draw: null, count: n => MAP[n].rune.filter(q => quest.found.includes(q[0])).length, full: n => quest.count(n) === MAP[n].rune.length, where: n => { const o = {}; MAP[n].rune.forEach(([i, , to]) => { const p = o[PLACE[to] || "Home"] ??= [0, 0]; p[1]++; if (quest.found.includes(i)) p[0]++; }); return Object.entries(o).map(([k, [a, b]]) => `${k}\u00a0${a}/${b}`).join(" · "); }, get lit() { return Object.keys(MAP).filter(quest.full).length; }, get done() { return quest.lit === Object.keys(MAP).length; } };
 {
-  // segno, dove sta, lato, punto lungo il lato (0-1), pixel che spuntano, colore o pannello che deve essere aperto
-  // lato: l r t b = dietro l'elemento; "<" ">" = tagliata dal bordo dello schermo; "in" = tagliata dal bordo dell'elemento (con css)
+  // segno, dove sta, lato, punto lungo il lato (0-1), colore o pannello che deve essere aperto
+  // lato: l r t b = accanto all'elemento; "<" ">" = vicino al bordo dello schermo; "in" = dentro l'elemento (con css). Se il posto è occupato va in quello libero più vicino, sempre intera
   const PRIZE = 1; // questa runa non è nascosta: compare sul sole quando tutti i pianeti sono accesi
   const RUNE = [
-    ["M7 3v18M7 5l10 6-10 6", "#dusk", "in", "left:-15px;top:62%", 0, "#7F5BC4"],
-    ["M12 3l6 9-6 9-6-9zM12 9v6", "#abyss", "in", "", 0, "#8FE3FF"],
-    ["M6 4h12M12 4v16M8 14h8", "#bedrock", "r", .7, 17],
-    ["M7 3v18M17 3v18M7 8h10M7 15h10", "#fac", "t", .8, 19],
-    ["M6 20l6-16 6 16M12 12v8", ".discord .back", "in", "right:-16px;top:17%", 0, "#5F69C9"],
-    ["M6 4l12 8-12 8M6 12h6", "#news-lista li:nth-child(1)", "l", .7, 17],
-    ["M8 3v18M8 3h8v7H8", "[data-page=news] .wrap", ">", .86, 20],
-    ["M6 6h12v12H6zM12 2v4M12 18v4", ".tabs", "b", .72, 19, "", "#p2"],
-    ["M5 5l7 7 7-7M12 12v9M8 17h8", "[data-page=regole] .wrap", "<", .5, 20, "", "#p3"],
-    ["M7 3v12l5 6 5-6V3", "[data-page=regole] .callout", "t", .86, 19],
-    ["M17 3v18M17 5L7 11l10 6", "#jobs li:nth-child(2)", "b", .64, 18],
-    ["M12 3l7 6-7 6-7-6zM12 15v6", "[data-page=candidature] .wrap", "<", .72, 20],
-    ["M6 3v18h12M6 12h8", "[data-page=ban] .wrap", ">", .3, 20],
-    ["M18 3v18H6M18 9h-8", ".crew .wrap", ">", .3, 20],
-    ["M4 8l8-5 8 5M6 8v12M18 8v12", ".pack:nth-child(1)", "r", .55, 16],
-    ["M5 4h14l-7 8zM12 12v9", "[data-page=store] .wrap", "<", .93, 20],
-    ["M7 3v18M7 12h10M17 7v10", "[data-page=staff] .wrap", ">", .6, 20],
-    ["M12 3v5M12 16v5M12 8l4 4-4 4-4-4z", "[data-page=faq] .wrap", "<", .55, 20],
-    ["M6 3h12v8l-6 4-6-4zM12 15v6", "#stats", "in", "right:-18px;top:150px"],
-    ["M6 21V9l6-6 6 6v12M6 14h12", "[data-page=entra] .wrap", ">", .6, 20]
+    ["M7 3v18M7 5l10 6-10 6", "#dusk", "in", "left:12px;top:62%", "#7F5BC4"],
+    ["M12 3l6 9-6 9-6-9zM12 9v6", "#abyss", "in", "", "#8FE3FF"],
+    ["M6 4h12M12 4v16M8 14h8", "#bedrock", "r", .7],
+    ["M7 3v18M17 3v18M7 8h10M7 15h10", "#fac", "t", .8],
+    ["M6 20l6-16 6 16M12 12v8", ".discord .back", "in", "right:14px;top:17%", "#5F69C9"],
+    ["M6 4l12 8-12 8M6 12h6", "#news-lista li:nth-child(1)", "l", .7],
+    ["M8 3v18M8 3h8v7H8", "[data-page=news] .wrap", ">", .86],
+    ["M6 6h12v12H6zM12 2v4M12 18v4", ".tabs", "b", .72, "", "#p2"],
+    ["M5 5l7 7 7-7M12 12v9M8 17h8", "[data-page=regole] .wrap", "<", .5, "", "#p3"],
+    ["M7 3v12l5 6 5-6V3", "[data-page=regole] .callout", "t", .86],
+    ["M17 3v18M17 5L7 11l10 6", "#jobs li:nth-child(2)", "b", .64],
+    ["M12 3l7 6-7 6-7-6zM12 15v6", "[data-page=candidature] .wrap", "<", .72],
+    ["M6 3v18h12M6 12h8", "[data-page=ban] .wrap", ">", .3],
+    ["M18 3v18H6M18 9h-8", ".crew .wrap", ">", .3],
+    ["M4 8l8-5 8 5M6 8v12M18 8v12", ".pack:nth-child(1)", "l", .55],
+    ["M5 4h14l-7 8zM12 12v9", "[data-page=store] .wrap", "<", .93],
+    ["M7 3v18M7 12h10M17 7v10", "[data-page=staff] .wrap", ">", .6],
+    ["M12 3v5M12 16v5M12 8l4 4-4 4-4-4z", "[data-page=faq] .wrap", "<", .55],
+    ["M6 3h12v8l-6 4-6-4zM12 15v6", "#stats", "in", "right:92px;top:26px"],
+    ["M6 21V9l6-6 6 6v12M6 14h12", "[data-page=entra] .wrap", ">", .6]
   ];
   const BOOK = "rune-2"; // cambia questo nome per azzerare le rune trovate da tutti
   let found = []; try { found = JSON.parse(localStorage.getItem(BOOK)) || []; } catch {}
@@ -73,18 +73,20 @@ const quest = { found: [], draw: null, count: n => MAP[n].rune.filter(q => quest
   };
   const placed = [], SIZE = 40;
   function place() {
-    for (const { b, host, box, side, at, peek, open } of placed) {
+    const main = $("main"), base = main.getBoundingClientRect(), page = $("[data-page]:not([hidden])", main), wall = room.taken(page, base), W = root.clientWidth, r = SIZE / 2 - 3; // il segno è più piccolo del tasto
+    for (const { b, host, box, side, at, open } of placed) {
       if (host.matches(".tilt.on")) continue; // inclinato: le misure non valgono
       const q = host.getBoundingClientRect(), w = box.getBoundingClientRect(); b.hidden = !q.width || (!!open && $(open).hidden); if (b.hidden) continue;
-      const along = (len, size) => at * (len - size), X = { l: q.left - peek, r: q.right - SIZE + peek, "<": peek - SIZE, ">": root.clientWidth - peek }[side] ?? q.left + along(q.width, SIZE);
-      const Y = { t: q.top - peek, b: q.bottom - SIZE + peek }[side] ?? q.top + along(q.height, SIZE);
-      b.style.left = X - w.left - box.clientLeft + "px"; b.style.top = Y - w.top - box.clientTop + "px";
+      const out = SIZE / 2 + 4, X = { l: q.left - out, r: q.right + out, "<": out + 8, ">": W - out - (W > 1340 ? 84 : 8) }[side] ?? q.left + at * (q.width - SIZE) + SIZE / 2, Y = { t: q.top - out, b: q.bottom + out }[side] ?? q.top + at * (q.height - SIZE) + SIZE / 2;
+      const part = box.closest("section").getBoundingClientRect(), area = [4, part.top - base.top + 4, W - 4, part.bottom - base.top - 4];
+      const [x, y] = room.near(wall, X - base.left, Y - base.top, r, 1, area) || [X - base.left, Y - base.top]; wall.push([x - r, y - r, x + r, y + r]);
+      b.style.left = x - SIZE / 2 + base.left - w.left - box.clientLeft + "px"; b.style.top = y - SIZE / 2 + base.top - w.top - box.clientTop + "px";
     }
   }
-  RUNE.forEach(([d, where, side, at, peek, color, open], i) => {
+  RUNE.forEach(([d, where, side, at, color, open], i) => {
     const host = $(where); if (!host) return;
     const b = el("button", "rune"), inside = side === "in", box = inside ? host : host.closest(".abyss,.wrap"); b.type = "button"; b.innerHTML = draw(d);
-    if (inside) b.style.cssText = at; else { placed.push({ b, host, box, side, at, peek, open }); if (host !== box) host.classList.add("over"); }
+    if (inside) b.style.cssText = at; else { placed.push({ b, host, box, side, at, open }); if (host !== box) host.classList.add("over"); }
     if (color) b.style.setProperty("--rune", color);
     const mark = () => { b.classList.add("got"); b.setAttribute("aria-label", "Runa già trovata"); };
     b.setAttribute("aria-label", "Runa nascosta"); if (found.includes(i)) mark();
