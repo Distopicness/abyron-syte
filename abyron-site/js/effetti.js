@@ -164,7 +164,7 @@ const room = {
     else for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, z = i % 3 ? .52 : .42; carve(g, Math.sin(a) * r * .64, -Math.cos(a) * r * .64, Math.sin(a) * r * z, -Math.cos(a) * r * z, 2 * Math.max(.7, s), q); }
     rune(g, seed, 0, 0, r * (kind === 3 ? .56 : .46), 0, r * .028, q);
   }
-  /* Ogni figura si disegna quando sta per entrare nello schermo, una volta per tema: prima i tratti, poi l'usura, poi un alone sfocato.
+  /* Ogni figura si disegna quando sta per entrare nello schermo, una volta per tema: prima i tratti, poi l'usura, poi il rilievo e la luce. Il movimento è tutto nel css.
      L'usura è leggera: la figura si deve leggere tutta */
   function draw(c) {
     const { half, seed, big, turn, vio, mix = seed } = c.spec, dark = root.dataset.theme === "dark", k = Math.min(devicePixelRatio || 1, 1.5), z = Math.round(half * 2 * k), q = dice(mix * 31 + 7);
@@ -172,21 +172,40 @@ const room = {
     const [ink, glow] = dark ? vio ? ["#D3A6FF", "#8A2BE2"] : ["#A9E6FF", "#1E8FE0"] : vio ? ["#8E3FE8", "#A855F7"] : ["#1C9BE0", "#38BDF8"];
     const o = el("canvas"); o.width = o.height = z; const g = o.getContext("2d"); g.translate(z / 2, z / 2); g.scale(k, k); g.rotate(turn); g.fillStyle = g.strokeStyle = ink;
     if (big) seal(g, half * .86, seed, q); else rune(g, seed, 0, 0, half * 1.25, 0, half * .062, q);
-    for (let i = 0, m = big ? 26 : 8; i < m; i++) { const a = q() * TAU, d = half * (big ? .3 + q() * .62 : .2 + q() * .6), e = .5 + q() * 1.5; g.globalAlpha = .3 + q() * .5; g.fillRect(Math.cos(a) * d, Math.sin(a) * d, e, e); } g.globalAlpha = 1; // schegge e polvere
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "destination-out";
     const tile = (src, s, a) => { const p = g.createPattern(src, "repeat"); p.setTransform(new DOMMatrix().translate(q() * 256, q() * 256).rotate(q() * 90).scale(s)); g.globalAlpha = a; g.fillStyle = p; g.fillRect(0, 0, z, z); };
     tile(chips, k * .42, .5); tile(chips, k * 1.3, .22); tile(fog, k * (big ? 1.6 : .8), .3);
-    c.width = c.height = z; const t = c.getContext("2d"); t.shadowColor = glow;
-    t.globalAlpha = dark ? .3 : .16; t.shadowBlur = Math.min(26, half * .13) * k; t.drawImage(o, 0, 0); t.globalAlpha = dark ? .7 : .5; t.shadowBlur = 5 * k; t.drawImage(o, 0, 0);
+    // rilievo: la figura ripetuta di lato in tinta scura fa lo spessore, davanti c'è la faccia illuminata dall'alto a sinistra con un filo di luce sullo spigolo
+    const tint = (fill, x = 0, y = 0) => { const n = el("canvas"); n.width = n.height = z; const h = n.getContext("2d"); h.drawImage(o, x, y); h.globalCompositeOperation = "source-in"; h.fillStyle = fill; h.fillRect(0, 0, z, z); return n; };
+    const [hi, mid, low, edge] = dark ? vio ? ["#F3E4FF", "#B678F5", "#7A35C4", "#35105F"] : ["#E6F8FF", "#74CBF5", "#2787C4", "#0B3A5E"] : vio ? ["#C99BFF", "#9A4DEB", "#6E22BE", "#4A1487"] : ["#7FD3FA", "#2FA6E6", "#1377B8", "#0C4F80"];
+    const [body, lum] = c.children; for (const n of [body, lum]) n.width = n.height = z;
+    const t = body.getContext("2d"), deep = Math.round(Math.max(2, Math.min(4.5, half * .05)) * k), side = tint(edge), face = g.createLinearGradient(z * .15, z * .1, z * .85, z * .9); face.addColorStop(0, hi); face.addColorStop(.45, mid); face.addColorStop(1, low);
+    t.globalAlpha = dark ? .8 : .62; for (let i = deep; i > 0; i--) t.drawImage(side, i * .75, i); t.globalAlpha = dark ? .95 : .85; t.drawImage(tint(face), 0, 0);
+    const rim = tint(dark ? "#fff" : "#F2FBFF"), r = rim.getContext("2d"); r.globalCompositeOperation = "destination-out"; r.drawImage(o, k * .8, k); t.globalAlpha = dark ? .75 : .8; t.drawImage(rim, 0, 0);
+    // luce: sta in un livello a parte, un po' più avanti, così pulsa e si sposta rispetto alla figura
+    const l = lum.getContext("2d"), halo = l.createRadialGradient(z / 2, z / 2, 0, z / 2, z / 2, z / 2); halo.addColorStop(0, glow + (dark ? "4D" : "30")); halo.addColorStop(.55, glow + (dark ? "1F" : "16")); halo.addColorStop(1, glow + "00"); l.fillStyle = halo; l.fillRect(0, 0, z, z);
+    l.shadowColor = glow; const core = tint(dark ? hi : glow); for (const [b, a] of [[Math.min(30, half * .22), dark ? .7 : .5], [7, dark ? .6 : .45]]) { l.shadowBlur = b * k; l.globalAlpha = a; l.drawImage(core, 0, 0); }
+    c.style.setProperty("--mote", dark ? hi : mid); c.style.setProperty("--glow", glow);
     c.look = root.dataset.theme;
   }
   const layer = el("div", "neon"), main = $("main"), near = new Set(); layer.setAttribute("aria-hidden", "true"); main.prepend(layer);
-  const eye = new IntersectionObserver(l => l.forEach(({ target: c, isIntersecting: on }) => { if (!on) return void near.delete(c); near.add(c); if (c.look !== root.dataset.theme) draw(c); }), { rootMargin: "500px" });
+  const eye = new IntersectionObserver(l => l.forEach(({ target: c, isIntersecting: on }) => { if (!on) return void near.delete(c), c.classList.remove("on"); near.add(c); c.classList.add("on"); if (c.look !== root.dataset.theme) draw(c); }), { rootMargin: "500px" });
   new MutationObserver(() => near.forEach(draw)).observe(root, { attributeFilter: ["data-theme"] });
   // ---- dove stanno: sempre intere, nello spazio libero ai lati dei contenuti
   const SALT = Math.random() * 1e6 | 0, REACH = big => big ? .9 : .72; // SALT cambia a ogni visita. REACH: quanta parte del riquadro occupa il disegno
   let items = [], at = "", wide = 0;
-  const show = o => { const c = o.c = el("canvas"); c.width = c.height = 1; c.spec = o; c.style.cssText = `left:${o.x}px;top:${o.y}px;width:${o.half * 2}px;height:${o.half * 2}px`; layer.append(c); eye.observe(c); };
+  // ogni figura fluttua per conto suo: ampiezza, tempi e punto di partenza sono a caso. MOVE = 0 la ferma, 2 raddoppia il movimento
+  const MOVE = 1, some = (a, b) => a + Math.random() * (b - a), flip = () => Math.random() < .5 ? -1 : 1;
+  const show = o => {
+    const c = o.c = el("div", "sigil"), v = { mx: some(1.5, 3.5) * flip() * MOVE + "px", my: some(3, 5) * MOVE + "px", rx: some(5, 10) * flip() * MOVE + "deg", ry: some(8, 15) * flip() * MOVE + "deg", rz: some(.6, 1.8) * flip() * MOVE + "deg", t1: some(9, 15) + "s", t2: some(6, 11) + "s", t3: some(4, 8) + "s", d: -some(0, 15) + "s" };
+    c.spec = o; c.style.cssText = `left:${o.x}px;top:${o.y}px;width:${o.half * 2}px;height:${o.half * 2}px`; for (const n in v) c.style.setProperty("--" + n, v[n]);
+    c.append(el("canvas"), el("canvas", "lum"));
+    for (let i = 0, m = (o.big ? 14 : 7) - (innerWidth < 860 ? 2 : 0); i < m; i++) { // particelle: si staccano dalla figura, salgono e svaniscono
+      const p = el("i"), a = Math.random() * TAU, r = o.half * REACH(o.big) * some(.25, .85), w = { x: o.half + Math.cos(a) * r + "px", y: o.half + Math.sin(a) * r + "px", s: some(2, o.big ? 4.4 : 3.8) + "px", dx: some(-9, 9) + "px", dy: -some(14, 30) + "px", dz: some(4, 26) + "px", o: some(.7, 1), t: some(3.5, 7.5) + "s", w: -some(0, 7) + "s" };
+      for (const n in w) p.style.setProperty("--" + n, w[n]); c.append(p);
+    }
+    layer.append(c); eye.observe(c);
+  };
   const drop = o => { eye.unobserve(o.c); near.delete(o.c); o.c.remove(); };
   const box = o => { const r = o.half * REACH(o.big); return [o.x - r, o.y - r, o.x + r, o.y + r]; };
   function arrange() {
