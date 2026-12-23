@@ -1,0 +1,44 @@
+[
+  {
+    "nick": "MttwVibes",
+    "ruolo": "Founder",
+    "bio": "Si occupa dei plugin e della gestione dello staff.",
+    "skin": "MttwVibes",
+    "azione": "plugin"
+  },
+  {
+    "nick": "detriixxx",
+    "ruolo": "Founder",
+    "bio": "Si occupa delle build.",
+    "skin": "detriixxx",
+    "azione": "build"
+  },
+  {
+    "nick": "Distopicness",
+    "ruolo": "Admin+",
+    "bio": "Si occupa della gestione dello staff e del server Discord.",
+    "skin": "Distopicness",
+    "azione": "chat"
+  },
+  {
+    "nick": "JustRob26",
+    "ruolo": "Admin",
+    "bio": "Si occupa dei parkour e del sito web.",
+    "skin": "JustRob26",
+    "azione": "parkour"
+  },
+  {
+    "nick": "patatuffol0",
+    "ruolo": "Developer",
+    "bio": "Sviluppa il server, i plugin e tutto quello che ci gira intorno.",
+    "skin": "patatuffol0",
+    "azione": "server"
+  },
+  {
+    "nick": "MONKE1824",
+    "ruolo": "Mod+",
+    "bio": "Schiavo dello staff.",
+    "skin": "MONKE1824",
+    "azione": "pulizie"
+  }
+]

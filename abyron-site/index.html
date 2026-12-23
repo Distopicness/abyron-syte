@@ -13,6 +13,7 @@
 <link rel="icon" type="image/png" href="img/icona.png">
 
 <script src="js/config.js"></script>
+<script src="js/dati.js"></script>
 <script>
 // Tema: chiaro all'inizio, poi quello scelto dal visitatore
 // Durante l'intro pulsanti e dati restano nascosti (con uscita di sicurezza)
@@ -24,6 +25,13 @@ try { if (localStorage.getItem("tema") === "dark") document.documentElement.data
 </script>
 
 <link rel="stylesheet" href="css/stile.css">
+<!-- Script del sito: js/dati.js li avvia in quest'ordine dopo aver letto la cartella dati/ -->
+<link rel="preload" as="script" href="js/sito.js" data-avvio>
+<link rel="preload" as="script" href="js/staff3d.js" data-avvio>
+<link rel="preload" as="script" href="js/effetti.js" data-avvio>
+<link rel="preload" as="script" href="js/rune-pagine.js" data-avvio>
+<link rel="preload" as="script" href="js/esplora.js" data-avvio>
+<link rel="preload" as="script" href="js/cielo.js" data-avvio>
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -402,11 +410,5 @@ try { if (localStorage.getItem("tema") === "dark") document.documentElement.data
 <button class="bag" id="bag" type="button" aria-haspopup="dialog" hidden></button>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="js/sito.js"></script>
-<script src="js/staff3d.js"></script>
-<script src="js/effetti.js"></script>
-<script src="js/rune-pagine.js"></script>
-<script src="js/esplora.js"></script>
-<script src="js/cielo.js"></script>
 </body>
 </html>

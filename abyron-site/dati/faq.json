@@ -1,0 +1,38 @@
+[
+  {
+    "domanda": "Qual è l'indirizzo del server?",
+    "risposta": "Entra con Minecraft Java 26.3 all'indirizzo play.abyron.net.",
+    "link": "entra",
+    "testoLink": "Come entrare"
+  },
+  {
+    "domanda": "Posso giocare da Bedrock?",
+    "risposta": "Non ancora: per ora si entra solo da Java. Quando il supporto a Bedrock sarà pronto pubblicheremo indirizzo e porta tra le news.",
+    "link": "news",
+    "testoLink": "Vai alle news"
+  },
+  {
+    "domanda": "Quando apre il server?",
+    "risposta": "La data non è ancora stata annunciata. Abyron aprirà con la modalità Faction e la data uscirà tra le news.",
+    "link": "news",
+    "testoLink": "Vai alle news"
+  },
+  {
+    "domanda": "Quali mod posso usare?",
+    "risposta": "Vanno bene quelle per prestazioni e grafica, come OptiFine, Sodium e shader. Se hai un dubbio, chiedi prima allo staff.",
+    "link": "regole",
+    "testoLink": "Leggi le regole"
+  },
+  {
+    "domanda": "Come segnalo un giocatore?",
+    "risposta": "Apri un ticket su Discord con il tuo nickname, il numero della regola e uno screenshot o un video.",
+    "link": "regole",
+    "testoLink": "Leggi le regole"
+  },
+  {
+    "domanda": "Come entro nello staff?",
+    "risposta": "Scegli un ruolo nella pagina Candidature e compila il questionario.",
+    "link": "candidature",
+    "testoLink": "Vai alle candidature"
+  }
+]

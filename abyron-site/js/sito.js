@@ -90,6 +90,7 @@ $("#side-more").append(...CONFIG.tendina.map(v => inLi(conIcona(v))));
     ["x", "X", "#100F0F", segno("M4 4h4.200L20 20h-4.200zM19 4l-6.300 6.900M10.900 13.100L4.700 20")]
   ].filter(([k]) => /^https:\/\//.test(CONFIG.social[k] || "")).map(([k, nome, c, svg]) => icona(outLink(CONFIG.social[k], "", "", ""), nome, c, svg)));
   $("#top").onclick = () => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+  if (CONFIG.mancanti.has("faq")) $("#faq-lista").append(el("p", "", "Le domande frequenti non sono disponibili al momento. Riprova più tardi."));
   $("#faq-lista").append(...CONFIG.faq.map(q => { const d = el("details"), p = el("p", "", q.risposta + " "); if (q.link) { const a = el("a", "", q.testoLink); a.href = "#" + q.link; p.append(a); } d.append(el("summary", "", q.domanda), p); return d; }));
   $("#site-ver").textContent = CONFIG.sito.versione; const d = $("#site-date"); d.dateTime = CONFIG.sito.aggiornato; d.textContent = giorno(CONFIG.sito.aggiornato);
 }
@@ -312,7 +313,7 @@ const NOVITA = {
   $("#news-lista").append(card("h2")); $("#latest").append(card("h3")); // nella home le tre più recenti
 });
 $(".latest").hidden = !CONFIG.news.length;
-if (!CONFIG.news.length) $("#news-lista").append(el("li", "", "Ancora nessuna news. Torna a trovarci presto."));
+if (!CONFIG.news.length) $("#news-lista").append(el("li", "", CONFIG.mancanti.has("news") ? "Le news non sono disponibili al momento. Riprova più tardi." : "Ancora nessuna news. Torna a trovarci presto."));
 
 /* ---------- Candidature: riquadri e questionario ---------- */
 {
@@ -357,10 +358,12 @@ if (!CONFIG.news.length) $("#news-lista").append(el("li", "", "Ancora nessuna ne
   $("#apply-x").onclick = () => win.close(); // niente chiusura col clic fuori: selezionando il testo capita per sbaglio
 }
 
+if (CONFIG.mancanti.has("staff")) $("#crew").append(el("li", "", "L'elenco dello staff non è disponibile al momento. Riprova più tardi."));
 CONFIG.staff.forEach(s => {
   const li = el("li"); li.append(el("h2", "", s.nick), el("p", "", s.bio), el("span", "status", s.ruolo)); $("#crew").append(li);
 });
 
+if (CONFIG.mancanti.has("store")) $("#packs").append(el("li", "pack", "I pacchetti non sono disponibili al momento. Riprova più tardi."));
 CONFIG.store.forEach(p => {
   const li = el("li", "pack" + (p.popolare ? " hot" : "")), h = el("h2", "", p.nome), ul = el("ul", "perks");
   if (p.popolare) h.append(el("span", "status", "Più popolare"));
@@ -375,16 +378,16 @@ let kind = "ban";
 const STATI = { temp: "Temporaneo", perm: "Permanente", done: "Terminato" };
 const stato = b => b.tolto || b.scadenza && new Date(b.scadenza.length > 10 ? b.scadenza : b.scadenza + "T23:59:59") < new Date() ? "done" : b.scadenza ? "temp" : "perm";
 function showBans() {
-  const real = CONFIG[kind], demo = !real && CONFIG.esempi, q = $("#q").value.trim().toLowerCase(), list = (real || demo || []).filter(b => b.nick.toLowerCase().includes(q)).sort((a, b) => (stato(a) === "done") - (stato(b) === "done") || b.data.localeCompare(a.data)); // prima quelle in corso
+  const real = CONFIG[kind], rotto = CONFIG.mancanti.has(kind), demo = !real && !rotto && CONFIG.esempi, q = $("#q").value.trim().toLowerCase(), list = (real || demo || []).filter(b => b.nick.toLowerCase().includes(q)).sort((a, b) => (stato(a) === "done") - (stato(b) === "done") || b.data.localeCompare(a.data)); // prima quelle in corso
   $("#bans").replaceChildren(...list.map(b => {
     const k = stato(b), tr = el("tr", k), end = el("td"), day = !b.scadenza ? "Mai" : demo && k === "temp" ? "Data di fine" : giorno(b.scadenza.slice(0, 10)); end.append(el("span", "sanc", STATI[k]));
     tr.append(el("td", "", b.nick), el("td", "", b.motivo), el("td", "", giorno(b.data.slice(0, 10))), el("td", "", day), end); tr.children[2].dataset.l = "Data"; tr.children[3].dataset.l = "Scadenza"; return tr;
   }));
   $("#demo").hidden = !demo; $("#noban").hidden = list.length > 0; $("#bans").closest(".scroll").hidden = !list.length;
-  $("#noban").textContent = !real && !demo ? `L'elenco dei ${kind} sarà disponibile presto.` : q ? `Nessun ${kind} trovato per questo nome.` : `Nessun ${kind} al momento.`;
+  $("#noban").textContent = rotto ? `L'elenco dei ${kind} non è disponibile al momento. Riprova più tardi.` : !real && !demo ? `L'elenco dei ${kind} sarà disponibile presto.` : q ? `Nessun ${kind} trovato per questo nome.` : `Nessun ${kind} al momento.`;
 }
 $$("#kind button").forEach(b => b.onclick = () => { kind = b.dataset.k; $$("#kind button").forEach(n => n.setAttribute("aria-pressed", n === b)); showBans(); });
-$("#q").disabled = !CONFIG.ban && !CONFIG.mute && !CONFIG.esempi; $("#q").oninput = showBans; showBans();
+$("#q").disabled = ["ban", "mute"].every(k => !CONFIG[k] && (CONFIG.mancanti.has(k) || !CONFIG.esempi)); $("#q").oninput = showBans; showBans();
 
 /* ---------- Copia IP ---------- */
 const copyBtn = (b, ip, hint) => b && (b.onclick = async () => {

@@ -1,0 +1,37 @@
+[
+  {
+    "nome": "Cometa",
+    "prezzo": "4,99 €",
+    "popolare": false,
+    "link": "",
+    "vantaggi": [
+      "Prefisso Cometa in chat",
+      "Nickname colorato",
+      "Scia di particelle"
+    ]
+  },
+  {
+    "nome": "Nebula",
+    "prezzo": "9,99 €",
+    "popolare": true,
+    "link": "",
+    "vantaggi": [
+      "Tutto quello che include Cometa",
+      "Prefisso Nebula animato",
+      "Cappelli cosmetici",
+      "Ruolo dedicato su Discord"
+    ]
+  },
+  {
+    "nome": "Supernova",
+    "prezzo": "19,99 €",
+    "popolare": false,
+    "link": "",
+    "vantaggi": [
+      "Tutto quello che include Nebula",
+      "Effetto speciale all'ingresso",
+      "Pet cosmetico",
+      "Accesso anticipato agli eventi di prova"
+    ]
+  }
+]

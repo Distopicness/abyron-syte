@@ -1,0 +1,23 @@
+[
+  {
+    "data": "2026-12-22",
+    "titolo": "Si apre con Faction",
+    "immagine": "faction",
+    "testo": "Abbiamo scelto: Abyron aprirà con la modalità Faction. La data di apertura uscirà in questa pagina.",
+    "link": ""
+  },
+  {
+    "data": "2026-12-22",
+    "titolo": "Il sito di Abyron è online",
+    "immagine": "sito",
+    "testo": "Qui trovi l'indirizzo del server, le regole, lo staff e lo store. Gli annunci usciranno in questa pagina.",
+    "link": ""
+  },
+  {
+    "data": "2026-12-22",
+    "titolo": "Bedrock arriverà più avanti",
+    "immagine": "bedrock",
+    "testo": "Per ora si entra solo da Java 26.3. Quando il supporto a Bedrock sarà pronto pubblicheremo indirizzo e porta.",
+    "link": ""
+  }
+]
