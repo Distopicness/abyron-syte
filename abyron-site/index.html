@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abyron | Server Minecraft Java 26.3</title>
+<meta name="claude:search" content="Sito di Abyron, server Minecraft italiano con modalità Faction. Mostra indirizzo IP, guida per entrare, news, regole, candidature, ban, staff in 3D e store. Grafica spaziale con ghiaccio, viola e azzurro, tema chiaro e scuro, rune nascoste da trovare, pianeti in 3D da esplorare in cerca di rune e domande frequenti. Minecraft server website.">
+<meta name="description" content="Abyron è un server Minecraft italiano. Entra con Java 26.3 all'indirizzo play.abyron.net.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Abyron, server Minecraft">
+<meta property="og:description" content="Entra con Java 26.3: play.abyron.net">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="img/icona.png">
+
+<script src="js/config.js"></script>
+<script>
+// Tema: chiaro all'inizio, poi quello scelto dal visitatore
+// Durante l'intro pulsanti e dati restano nascosti (con uscita di sicurezza)
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.documentElement.classList.add("intro");
+  setTimeout(() => document.documentElement.classList.remove("intro"), 4500);
+}
+try { if (localStorage.getItem("tema") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}
+</script>
+
+<link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+<a class="skip" href="#contenuto">Vai al contenuto</a>
+
+<header class="nav deep">
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="Abyron, vai alla home"></a>
+    <nav class="links" id="bar" aria-label="Principale"></nav>
+    <div class="tools">
+    <button class="play" id="play" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.500v17a1 1 0 0 0 1.500.9l14-8.500a1 1 0 0 0 0-1.800l-14-8.500A1 1 0 0 0 6 3.500z"/></svg><span><b>Gioca ora</b><small id="play-ip"></small></span></button>
+    <button class="tool" id="theme" type="button">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.8 8.8 0 0 1 9.8 3.5a8.8 8.8 0 1 0 10.7 10.7z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M19.2 4.8l-1.7 1.7M6.5 17.5l-1.7 1.7"/></svg>
+    </button>
+    <button class="key" id="open" type="button" aria-haspopup="dialog" aria-label="Apri il menu">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 6h18M1 14h18"/></svg>
+    </button>
+    </div>
+  </div>
+</header>
+
+<dialog class="drawer" id="drawer" aria-label="Menu">
+  <header><p>Menu</p>
+    <button class="tool" id="close" type="button" aria-label="Chiudi il menu"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg></button>
+  </header>
+  <nav aria-label="Tutte le pagine">
+    <ul id="side-main"></ul>
+    <h2>Altre pagine</h2>
+    <ul id="side-more"></ul>
+  </nav>
+</dialog>
+
+<!-- Statistiche: finestra sopra la pagina, aperta da ogni link a #statistiche -->
+<dialog class="stats" id="stats" aria-labelledby="stats-t">
+  <header>
+    <h2 id="stats-t">Statistiche</h2>
+    <button class="tool" id="stats-x" type="button" aria-label="Chiudi le statistiche"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg></button>
+  </header>
+  <div class="players">
+          <div class="now">
+            <h3>Giocatori online</h3>
+            <p class="big"><span data-count>…</span><small data-max></small></p>
+            <p class="live" data-state role="status">Controllo lo stato del server</p>
+            <ul class="who" data-who aria-label="Giocatori sul server" hidden></ul>
+          </div>
+          <div class="chart">
+            <div class="chart-top">
+              <h3 id="ch-t">Media per ora</h3>
+              <div class="seg" role="group" aria-label="Periodo del grafico">
+                <button type="button" data-range="day" aria-pressed="true">Ultime 24 ore</button>
+                <button type="button" data-range="week" aria-pressed="false">Media 7 giorni</button>
+              </div>
+            </div>
+            <div class="plot" id="plot"></div>
+            <p class="fine" id="ch-n" hidden>Per ora il grafico usa le letture fatte da questo browser mentre il sito è aperto.</p>
+            <details id="tab" hidden><summary>Vedi i dati in tabella</summary><div class="scroll"><table><thead><tr><th scope="col">Ora</th><th scope="col">Giocatori (media)</th></tr></thead><tbody></tbody></table></div></details>
+          </div>
+  </div>
+</dialog>
+
+<!-- Rune trovate -->
+<dialog class="stats" id="faction" aria-labelledby="fac-t">
+  <header>
+    <h2 id="fac-t">Faction</h2>
+    <button class="tool" id="fac-x" type="button" aria-label="Chiudi i dettagli del Faction"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg></button>
+  </header>
+  <div class="pic" data-pic></div>
+  <p class="lead">Fonda una fazione, conquista territorio e proteggilo dalle altre. Qui contano strategia e alleanze.</p>
+  <dl class="facts"><div><dt>Apertura</dt><dd id="fac-when"></dd></div><div><dt>Versione</dt><dd id="fac-ver"></dd></div><div><dt>Indirizzo</dt><dd id="fac-ip"></dd></div></dl>
+  <ul class="points" id="fac-list"></ul>
+  <div class="go"><a class="btn sky" href="#entra">Come entrare</a><a class="btn line sky" href="#regole">Leggi le regole</a></div>
+</dialog>
+
+<dialog class="stats" id="apply" aria-labelledby="apply-t">
+  <header>
+    <h2 id="apply-t" tabindex="-1"></h2>
+    <button class="tool" id="apply-x" type="button" aria-label="Chiudi il questionario"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg></button>
+  </header>
+  <p class="lead" id="apply-lead"></p>
+  <form class="form" id="form" novalidate autocomplete="off"></form>
+  <div class="sent" id="sent" hidden></div>
+</dialog>
+
+<dialog class="stats" id="runes" aria-labelledby="runes-t">
+  <header>
+    <h2 id="runes-t">Rune e pianeti</h2>
+    <button class="tool" id="runes-x" type="button" aria-label="Chiudi le rune"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg></button>
+  </header>
+  <p id="runes-n"></p>
+  <div class="orbs" id="slots"></div>
+  <p class="prize" id="prize" hidden></p>
+  <button class="btn sky" id="runes-hub" type="button" hidden>Entra nell'hub</button>
+</dialog>
+
+<dialog class="world" id="world" aria-labelledby="world-t">
+  <i class="world-flash" id="world-f"></i><canvas id="world-c" tabindex="0" role="img" aria-label="L'hub di Abyron in 3D. Cammina con WASD o le frecce, salta con spazio."></canvas>
+  <div class="world-top">
+    <div class="plate"><h2 id="world-t"></h2></div>
+    <button class="tool" id="world-x" type="button" aria-label="Lascia l'hub"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg></button>
+  </div>
+  <div class="signs" id="world-l" aria-hidden="true"></div>
+  <p class="world-msg" id="world-m" role="status"></p>
+  <p class="world-help" id="world-h"></p>
+  <button class="leap" id="world-j" type="button" aria-label="Salta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l7-7 7 7M5 19l7-7 7 7"/></svg></button>
+  <div class="stick" id="world-s" hidden><i></i></div>
+  <div class="world-end" id="world-end" hidden><h3>Il resto è sul server</h3><p>Questo era solo un assaggio. Copia l'IP e vieni a vedere l'hub vero.</p><div class="world-go"><button class="btn sky" id="world-b" type="button">Copia IP</button><button class="btn" id="world-stay" type="button">Resta qui</button></div></div>
+</dialog>
+
+<main id="contenuto">
+  <!-- HOME: introduzione, Faction, Discord -->
+  <div data-page="home">
+    <section class="hero">
+        <div class="dusk" id="dusk"><canvas id="scene" aria-hidden="true"></canvas></div>
+        <div class="abyss" id="abyss">
+          <canvas id="ice" aria-hidden="true"></canvas>
+          <canvas id="sky" aria-hidden="true"></canvas>
+          <h1 class="mark" id="mark" tabindex="-1"><span class="sr">Abyron</span></h1>
+          <div class="orrery" id="orrery" role="img" tabindex="0" aria-label="Mappa del sito a forma di sistema solare: ogni pianeta è una sezione e si accende trovando le sue rune. Trascina, o usa le frecce, per girarlo. Il tasto Esplora la mappa elenca i pianeti"></div>
+          <div class="hud" id="hud" hidden>
+            <p id="hud-t">Ogni pianeta è una parte del sito</p>
+            <div class="worlds" id="hud-w"></div>
+            <div class="goal" id="hud-i" role="status" hidden></div>
+            <button class="tool" id="hud-x" type="button" aria-label="Chiudi la mappa"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg></button>
+          </div>
+          <button class="btn sky start" id="start" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.500" fill="currentColor"/><path d="M18.600 7.200C21 7.300 22.300 8 22 9.400c-.5 2.300-5.300 5.400-10.700 6.900S1.600 17.300 2 15.200c.2-1.100 1.500-2.300 3.400-3.500"/></svg>Esplora la mappa</button>
+          <div class="actions">
+            <button class="btn sky" id="copy" type="button">Copia IP</button>
+            <a class="btn line sky" href="#regole">Leggi le regole</a>
+          </div>
+        </div>
+      <div class="wrap">
+        <div class="servers">
+          <section class="card" aria-labelledby="java-t">
+            <header><h2 id="java-t">Java Edition</h2><span class="status">Disponibile</span></header>
+            <p class="addr" id="ip"></p>
+            <dl><div><dt>Versione</dt><dd id="ver"></dd></div></dl>
+            <button class="btn line sky" id="copy-java" type="button">Copia indirizzo</button>
+            <a class="btn line sky" href="#entra-java">Come si entra</a>
+          </section>
+          <section class="card" id="bedrock" aria-labelledby="bed-t">
+            <header><h2 id="bed-t">Bedrock Edition</h2><span class="status">In arrivo</span></header>
+            <p class="addr"></p>
+            <dl><div><dt>Versione</dt><dd>Da annunciare</dd></div><div><dt>Porta</dt><dd>Da annunciare</dd></div></dl>
+            <a class="btn line sky" href="#entra-bedrock">Come si entra</a>
+          </section>
+        </div>
+        <section class="card online" aria-labelledby="pl-t">
+          <h2 id="pl-t">Giocatori online</h2>
+          <p class="big"><span data-count>…</span><small data-max></small></p>
+          <p class="live" data-state role="status">Controllo lo stato del server</p>
+          <a class="btn line" href="#statistiche">Vedi le statistiche</a>
+          <ul class="who" data-who aria-label="Giocatori sul server" hidden></ul>
+        </section>
+      </div>
+    </section>
+
+    <section class="latest">
+      <div class="wrap">
+        <div class="head"><h2>Ultime news</h2><a class="btn line" href="#news">Tutte le news</a></div>
+        <ul class="news" id="latest"></ul>
+      </div>
+    </section>
+
+
+    <section class="band">
+      <div class="wrap">
+        <div class="fac">
+          <div class="pic" data-pic></div>
+          <article class="card" id="fac">
+            <p class="status">In arrivo</p>
+            <h2>Faction</h2>
+            <p class="lead">Fonda una fazione, conquista territorio e proteggilo dalle altre. Qui contano strategia e alleanze.</p>
+            <button class="btn sky" id="fac-open" type="button" aria-haspopup="dialog">Scopri i dettagli</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="jump" aria-labelledby="jump-t">
+      <div class="wrap cave">
+        <div class="pic film" data-pic="parkour"><canvas id="film" width="1280" height="720" role="img" aria-label="JustRob26 salta da un blocco viola all'altro nella grotta del parkour"></canvas><button class="tool" id="film-b" type="button" aria-label="Ferma il video"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 3h4v14H5zM11 3h4v14h-4z"/></svg></button></div>
+        <article class="card">
+          <h2 id="jump-t">Il parkour dell'hub</h2>
+          <p class="lead">Una grotta buia, salti stretti e nessuna distrazione ammessa. Arrivare in fondo non è per tutti.</p>
+          <dl>
+            <div><dt>Difficoltà</dt><dd id="jump-hard"></dd><dd class="level" id="jump-level" aria-hidden="true"></dd></div>
+            <div><dt>Checkpoint</dt><dd id="jump-n"></dd><dd class="full">Se cadi riparti dall'ultimo che hai raggiunto.</dd><dd class="full" aria-hidden="true"><ol class="route" id="jump-route"></ol></dd></div>
+            <div><dt>Premi</dt><dd>Esclusivi</dd><dd class="full" id="jump-win"></dd></div>
+          </dl>
+          <a class="btn line sky" href="#entra">Entra e mettiti alla prova</a>
+        </article>
+      </div>
+    </section>
+
+
+    <section class="crew">
+      <div class="wrap">
+        <h2>Lo staff</h2>
+        <p class="lead">Ecco chi tiene in piedi Abyron ogni giorno. Clicca su chi vuoi conoscere.</p>
+        <div class="team">
+          <div class="stage">
+          <div class="podium" id="podium">
+            <canvas class="skin" id="skin" role="img"></canvas>
+            <span class="nick" id="nick" hidden></span>
+          </div>
+          <div class="bio" id="bio" role="status" hidden><button class="tool" id="bio-x" type="button" aria-label="Chiudi la descrizione"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg></button><h3></h3><span class="status"></span><p></p><button class="btn sky" type="button">Vedi la skin da vicino</button></div>
+          </div>
+          <ul class="names" id="names"></ul>
+        </div>
+        <a class="btn line" href="#staff">Conosci lo staff</a>
+      </div>
+    </section>
+
+    <section class="discord">
+      <div class="in">
+        <div class="back">
+        <div class="ghost" aria-hidden="true"><span>Abyron</span><span>Discord</span></div>
+        <canvas class="dust" id="dust" aria-hidden="true"></canvas>
+        <canvas class="threads" id="threads" aria-hidden="true"></canvas>
+        <i class="flare"></i><i class="flare small"></i>
+        </div>
+        <div class="sign" id="sign" aria-hidden="true"><div class="tile"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path fill="#fff" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></b></div></div>
+        <div>
+        <h2 class="title"><small>Entra nella</small>Community Discord</h2>
+        <p>Annunci, segnalazioni e assistenza passano da lì.</p>
+        <span data-discord="btn">Entra su Discord</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="page" data-page="news" hidden>
+    <div class="wrap">
+      <h1 tabindex="-1">News</h1>
+      <p class="lead">Annunci e aggiornamenti dal server, dal più recente.</p>
+      <ul class="news block" id="news-lista"></ul>
+      <section class="old" id="news-altre" hidden><h2>News precedenti</h2><ul></ul></section>
+    </div>
+  </section>
+
+  <section class="page" data-page="regole" hidden>
+    <div class="wrap">
+      <h1 tabindex="-1">Regole</h1>
+      <p class="lead">Valgono per tutti, staff compreso. Entrando nel server le accetti. Il numero serve a citare la regola in una segnalazione.</p>
+      <div class="rules block">
+        <div class="tabs" role="tablist" aria-label="Categorie di regole" aria-orientation="vertical">
+          <button role="tab" id="t1" aria-controls="p1" aria-selected="true" type="button">Chat e comportamento</button>
+          <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1" type="button">Gameplay e griefing</button>
+          <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1" type="button">Client e cheat</button>
+        </div>
+        <div>
+          <ol role="tabpanel" id="p1" aria-labelledby="t1" tabindex="0">
+            <li class="rule"><b>1.1</b><div><strong>Rispetta gli altri giocatori</strong><p>Niente insulti, minacce, discriminazioni o molestie, né in chat né in privato.</p></div></li>
+            <li class="rule"><b>1.2</b><div><strong>Niente spam o flood</strong><p>Non ripetere lo stesso messaggio e non abusare delle maiuscole.</p></div></li>
+            <li class="rule"><b>1.3</b><div><strong>Niente pubblicità</strong><p>Vietato promuovere altri server, siti o canali senza il permesso dello staff.</p></div></li>
+            <li class="rule"><b>1.4</b><div><strong>Proteggi i dati personali</strong><p>Non condividere informazioni private, tue o di altri.</p></div></li>
+            <li class="rule"><b>1.5</b><div><strong>Nickname, skin e costruzioni adatti a tutti</strong><p>Contenuti offensivi o espliciti vengono rimossi.</p></div></li>
+          </ol>
+          <ol role="tabpanel" id="p2" aria-labelledby="t2" tabindex="0" hidden>
+            <li class="rule"><b>2.1</b><div><strong>Non distruggere ciò che è protetto</strong><p>Grief e furti nelle aree protette sono vietati. Le regole sui raid tra fazioni saranno pubblicate qui.</p></div></li>
+            <li class="rule"><b>2.2</b><div><strong>Non sfruttare i bug</strong><p>Se trovi un bug o un metodo per duplicare oggetti, segnalalo allo staff e non usarlo.</p></div></li>
+            <li class="rule"><b>2.3</b><div><strong>Niente macchine da lag</strong><p>Farm e circuiti che rallentano il server possono essere rimossi.</p></div></li>
+            <li class="rule"><b>2.4</b><div><strong>Niente trappole ai punti di arrivo</strong><p>Non uccidere o bloccare i giocatori allo spawn o appena si teletrasportano.</p></div></li>
+            <li class="rule"><b>2.5</b><div><strong>Niente scambi con denaro reale</strong><p>Oggetti, account e valuta di gioco non si vendono fuori dallo store ufficiale.</p></div></li>
+          </ol>
+          <ol role="tabpanel" id="p3" aria-labelledby="t3" tabindex="0" hidden>
+            <li class="rule"><b>3.1</b><div><strong>Niente client modificati per barare</strong><p>Kill aura, fly, speed, reach e simili portano al ban.</p></div></li>
+            <li class="rule"><b>3.2</b><div><strong>Niente X-Ray</strong><p>Vale per mod, resource pack e qualsiasi altro metodo per vedere attraverso i blocchi.</p></div></li>
+            <li class="rule"><b>3.3</b><div><strong>Niente macro o autoclicker</strong><p>Ogni azione deve partire da te, anche mentre sei AFK.</p></div></li>
+            <li class="rule"><b>3.4</b><div><strong>Mod consentite</strong><p>Vanno bene quelle per prestazioni e grafica, come OptiFine, Sodium e shader. Se hai un dubbio, chiedi prima.</p></div></li>
+            <li class="rule"><b>3.5</b><div><strong>Non aggirare un ban</strong><p>Rientrare con un altro account estende la sanzione a tutti gli account.</p></div></li>
+          </ol>
+        </div>
+      </div>
+      <aside class="callout block">
+        <div><h2>Segnalazioni</h2><p>Si gestiscono solo su Discord. Apri un ticket con il tuo nickname, il numero della regola e uno screenshot o un video.</p></div>
+        <span data-discord="ticket">Apri un ticket</span>
+      </aside>
+    </div>
+  </section>
+
+  <section class="page" data-page="candidature" hidden>
+    <div class="wrap">
+      <h1 tabindex="-1">Candidature</h1>
+      <p class="lead">Vuoi dare una mano al server? Scegli il ruolo che fa per te e candidati.</p>
+      <ul class="jobs block" id="jobs"></ul>
+    </div>
+  </section>
+
+  <section class="page" data-page="ban" hidden>
+    <div class="wrap">
+      <h1 tabindex="-1">Ban e mute</h1>
+      <p class="lead">Le sanzioni date ai giocatori, con motivo e scadenza.</p>
+      <div class="choose block">
+        <div class="duo" id="kind" role="group" aria-label="Tipo di sanzione"><button type="button" data-k="ban" aria-pressed="true">Ban</button><button type="button" data-k="mute" aria-pressed="false">Mute</button></div>
+        <ul class="key-list"><li class="temp">Temporaneo</li><li class="perm">Permanente</li><li class="done">Terminato</li></ul>
+      </div>
+      <div class="search block"><label for="q">Cerca un giocatore</label><input id="q" type="search" autocomplete="off" spellcheck="false"></div>
+      <div class="scroll"><table class="bans"><thead><tr><th scope="col">Giocatore</th><th scope="col">Motivo</th><th scope="col">Data</th><th scope="col">Scadenza</th><th scope="col">Stato</th></tr></thead><tbody id="bans"></tbody></table></div>
+      <p class="empty" id="noban" role="status"></p>
+      <p class="demo" id="demo">Righe di esempio: l'elenco vero sarà collegato presto.</p>
+      <aside class="callout block">
+        <div><h2>Ban appeal</h2><p>Pensi che il tuo ban o mute sia un errore? Apri un ticket su Discord con il tuo nickname e spiega cosa è successo.</p></div>
+        <span data-discord="ticket">Apri un ticket</span>
+      </aside>
+    </div>
+  </section>
+
+  <section class="page" data-page="store" hidden>
+    <div class="wrap">
+      <h1 tabindex="-1">Store</h1>
+      <p class="lead">I pacchetti VIP aiutano a pagare hosting e sviluppo. In cambio ricevi contenuti estetici, senza vantaggi in combattimento.</p>
+      <ul class="packs block" id="packs"></ul>
+      <div class="notes block">
+        <div><h2>Pagamenti e rimborsi</h2><p>Il pagamento avviene su una piattaforma esterna, mai su questo sito. Se un acquisto non arriva o vuoi chiedere un rimborso, scrivici su Discord con l'ID della transazione. Restano validi i diritti previsti dalla legge.</p></div>
+        <div><h2>Dove va il tuo contributo</h2><p>Serve a tenere acceso il server e a sviluppare nuovi contenuti. Se sei minorenne, chiedi il permesso a un genitore prima di acquistare.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" data-page="entra" hidden>
+    <div class="wrap">
+      <h1 tabindex="-1">Come entrare</h1>
+      <p class="lead">Scegli la tua versione di Minecraft e segui i passaggi. Selezionane uno per vedere la schermata.</p>
+      <section class="guide block" id="g-java" aria-labelledby="gj-t">
+        <header><h2 id="gj-t">Java Edition</h2><button class="btn sky" id="copy-gj" type="button">Copia indirizzo</button></header>
+        <div class="how"><div class="shot" aria-hidden="true"></div><ol class="steps"></ol></div>
+      </section>
+      <section class="guide block" id="g-bedrock" aria-labelledby="gb-t">
+        <header><h2 id="gb-t">Bedrock Edition</h2><button class="btn sky" id="copy-gb" type="button">Copia indirizzo</button></header>
+        <p class="sub" id="gb-note"></p>
+        <div class="how"><div class="shot" aria-hidden="true"></div><ol class="steps"></ol></div>
+        <p class="sub">Vale per telefono, tablet e Windows. Su Xbox, PlayStation e Nintendo Switch il pulsante "Aggiungi server" non c'è.</p>
+      </section>
+    </div>
+  </section>
+
+  <section class="page" data-page="faq" hidden>
+    <div class="wrap">
+      <h1 tabindex="-1">Domande frequenti</h1>
+      <p class="lead">Le risposte alle domande più comuni su Abyron.</p>
+      <div class="faq block" id="faq-lista"></div>
+    </div>
+  </section>
+
+  <section class="page" data-page="staff" hidden>
+    <div class="wrap">
+      <h1 tabindex="-1">Staff</h1>
+      <p class="lead">Le persone a cui rivolgerti se qualcosa non va. Nessuno di loro ti chiederà mai la password.</p>
+      <ul class="rows block" id="crew"></ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <button class="top" id="top" type="button" aria-label="Torna su"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
+  <div class="wrap">
+    <div class="foot">
+      <div class="about">
+        <a class="brand" href="#home" aria-label="Abyron, vai alla home"></a>
+        <p id="foot-text"></p>
+        <button class="ip" id="foot-ip" type="button"><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h11v11H9zM15 9V4H4v11h5"/></svg></button>
+        <ul class="social" id="social" aria-label="Social"></ul>
+      </div>
+      <nav class="cols" id="foot" aria-label="Fondo pagina"></nav>
+    </div>
+    <div class="base">
+      <div><p>© <span id="year">2026</span> Abyron. Tutti i diritti riservati.</p>
+      <p>Non affiliato con Mojang/Microsoft. Questo non è un prodotto ufficiale Minecraft e non è approvato da Mojang o Microsoft.</p></div>
+      <p class="ver">Versione <b id="site-ver"></b><br><time id="site-date"></time></p>
+    </div>
+  </div>
+</footer>
+<nav class="dock" id="dock" aria-label="Contatti e aiuto"></nav>
+<button class="bag" id="bag" type="button" aria-haspopup="dialog" hidden></button>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="js/sito.js"></script>
+<script src="js/staff3d.js"></script>
+<script src="js/effetti.js"></script>
+<script src="js/rune-pagine.js"></script>
+<script src="js/esplora.js"></script>
+<script src="js/cielo.js"></script>
+</body>
+</html>
