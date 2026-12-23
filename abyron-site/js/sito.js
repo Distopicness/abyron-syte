@@ -493,7 +493,7 @@ async function loadStatus() {
 
 /* ---------- Grafico dei giocatori per orario ----------
    storico.json è un elenco di [minuti dal 1970, giocatori]; giocatori = null se il server era spento */
-let history = [], range = "day", mine = []; const MINE = "storico-mio"; // mine: letture fatte da questo browser, finché storico.json non c'è
+let storicoGiocatori = [], range = "day", mine = []; const MINE = "storico-mio"; // mine: letture fatte da questo browser, finché storico.json non c'è
 try { mine = (JSON.parse(localStorage.getItem(MINE)) || []).filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])); } catch {}
 const note = () => { // una lettura ogni 4 minuti al massimo, tenute per 7 giorni
   if (!live || live[0] - (mine[mine.length - 1]?.[0] ?? 0) < 4) return; const now = live[0];
@@ -506,11 +506,11 @@ const num = v => v.toLocaleString("it-IT", { maximumFractionDigits: 1 });
 async function loadHistory() {
   try {
     const r = await fetch(CONFIG.storico, { cache: "no-cache" }); if (!r.ok) throw new Error(r.status);
-    const d = await r.json(); if (Array.isArray(d)) history = d.filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]));
+    const d = await r.json(); if (Array.isArray(d)) storicoGiocatori = d.filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]));
   } catch {}
 }
 function buckets() { // 24 colonne: { h: ora, v: media o null }
-  const now = Date.now() / 60000 | 0, pts = history.length ? live ? [...history, live] : history : mine; // mai le due fonti insieme: le medie verrebbero sbilanciate
+  const now = Date.now() / 60000 | 0, pts = storicoGiocatori.length ? live ? [...storicoGiocatori, live] : storicoGiocatori : mine; // mai le due fonti insieme: le medie verrebbero sbilanciate
   if (range === "day") {
     const first = Math.floor(now / 60) - 23, b = [...Array(24)].map(() => []);
     for (const [m, n] of pts) { const i = Math.floor(m / 60) - first; if (i >= 0 && i < 24) b[i].push(n); }
@@ -523,7 +523,7 @@ function buckets() { // 24 colonne: { h: ora, v: media o null }
 function drawChart() {
   const plot = $("#plot"), data = buckets(), hh = h => String(h).padStart(2, "0");
   $("#ch-t").textContent = range === "day" ? "Giocatori ora per ora, media" : "Media per orario, ultimi 7 giorni";
-  const some = history.length || mine.length; $("#tab").hidden = !some; $("#ch-n").hidden = !!history.length || !some;
+  const some = storicoGiocatori.length || mine.length; $("#tab").hidden = !some; $("#ch-n").hidden = !!storicoGiocatori.length || !some;
   if (!some) return plot.replaceChildren(el("p", "none", "Il grafico comparirà appena saranno raccolti i primi dati."));
   const top = Math.max(...data.map(d => d.v || 0)), max = [4, 10, 20, 40, 60, 100, 200, 400, 600, 1000, 2000, 5000, 10000].find(x => x >= top) || Math.ceil(top / 10000) * 10000;
   const grid = el("div", "grid"), bars = el("div", "bars"), tip = el("div", "tip"); tip.hidden = true;
